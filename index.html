@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAREL Central</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  margin: 0;
+  padding: 20px;
+}
+.container {
+  max-width: 400px;
+  margin: 70px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px #ccc;
+}
+h2 { text-align: center; color: #17365d; }
+input, button {
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  box-sizing: border-box;
+  border-radius: 6px;
+}
+input { border: 1px solid #aaa; }
+button {
+  background: #17365d;
+  color: white;
+  border: 0;
+  font-size: 16px;
+}
+#message { color: #b00020; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>PAREL Central</h2>
+  <p style="text-align:center">Employee Work Management</p>
+  <input id="loginId" placeholder="Login ID">
+  <input id="password" type="password" placeholder="Password">
+  <button id="loginBtn">Login</button>
+  <p id="message"></p>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCWMtEQfk8PKQ3shB914z2b3_kUJ9hC6DQ",
+  authDomain: "parel-central.firebaseapp.com",
+  projectId: "parel-central",
+  storageBucket: "parel-central.firebasestorage.app",
+  messagingSenderId: "879332231358",
+  appId: "1:879332231358:web:bd4cecab5593e93e5336ef"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  const id = document.getElementById("loginId").value.trim();
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
+
+  if (!id || !password) {
+    message.textContent = "Enter Login ID and Password";
+    return;
+  }
+
+  const email = id.toLowerCase() === "admin"
+    ? "YOUR_ADMIN_EMAIL"
+    : id.toLowerCase() === "staff"
+    ? "staff@parel-central.app"
+    : "";
+
+  if (!email) {
+    message.textContent = "Invalid Login ID";
+    return;
+  }
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    message.textContent = "Login successful";
+  } catch (error) {
+    message.textContent = "Login failed. Check credentials.";
+  }
+});
+</script>
+</body>
+</html>
