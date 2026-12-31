@@ -3,712 +3,464 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PAREL Central</title>
-
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#eef2f7;margin:0;color:#17365d}
+body{margin:0;background:#eef2f7;color:#17365d;font-family:Arial,sans-serif}
 .hidden{display:none!important}
-.login-container{max-width:400px;margin:60px auto;background:white;padding:25px;border-radius:12px;box-shadow:0 3px 15px #ccc}
-.login-container h2{text-align:center}
-h2{color:#17365d}
-input,select{width:100%;padding:13px;margin:9px 0;border:1px solid #aaa;border-radius:6px;font-size:16px;background:white}
-button{cursor:pointer;border:0;border-radius:7px;font-size:15px}
-.login-btn{width:100%;padding:13px;margin-top:10px;background:#17365d;color:white;font-weight:bold}
-#message{text-align:center;color:#b00020}
-.header{background:#17365d;color:white;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.header h2{color:white;margin:0;font-size:22px}
-.header p{margin:5px 0 0;font-size:12px;color:#dce6f2}
-.logout-btn{background:#e87524;color:white;padding:10px 14px;font-weight:bold}
-.main,.page{max-width:900px;margin:auto;padding:18px}
-.welcome{margin-bottom:20px}
-.welcome h2{text-align:left;margin-bottom:5px}
-.dashboard-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.menu-card{background:white;min-height:135px;padding:18px 12px;text-align:left;color:#17365d;border-radius:12px;box-shadow:0 2px 8px #d3d9e2;border-bottom:4px solid #e87524}
-.menu-card .symbol{display:block;font-size:27px;margin-bottom:12px}
-.menu-card strong{display:block;font-size:16px;line-height:1.4}
-.menu-card small{display:block;color:#64748b;margin-top:7px;font-size:12px}
-.back-btn{background:#17365d;color:white;padding:11px 16px;margin-bottom:18px;font-weight:bold}
-.panel{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px #d3d9e2;margin-bottom:15px}
-.panel h2{text-align:left;border-bottom:2px solid #e87524;padding-bottom:12px}
-.sub-btn{display:block;width:100%;padding:16px;margin:12px 0;background:#17365d;color:white;text-align:left;font-weight:bold}
-.primary-btn{width:100%;padding:14px;background:#e87524;color:white;font-weight:bold;margin-top:12px}
-.secondary-btn{width:100%;padding:13px;background:#17365d;color:white;font-weight:bold;margin-top:10px}
-.label{display:block;font-weight:bold;margin-top:12px}
-.radio-row{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0}
-.radio-row label{font-weight:bold;display:flex;align-items:center;gap:6px}
-.radio-row input{width:auto;margin:0}
-.staff-item,.record-item{background:#eef2f7;padding:12px;border-radius:8px;margin:9px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.delete-btn{background:#b00020;color:white;padding:8px 12px}
-.edit-btn{background:#e87524;color:white;padding:8px 12px}
-.status{font-size:14px;margin-top:12px;color:#17365d;white-space:pre-wrap}
-.footer{text-align:center;color:#64748b;padding:20px;font-size:12px}
-hr{border:0;border-top:1px solid #ddd;margin:20px 0}
-.month-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.month-btn{padding:13px 5px;background:#17365d;color:white;font-weight:bold}
-@media(max-width:350px){.dashboard-grid{grid-template-columns:1fr}}
+input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #aaa;border-radius:6px;font-size:16px}
+button{border:0;border-radius:7px;padding:12px;cursor:pointer;font-size:15px}
+.header{background:#17365d;color:white;padding:16px;display:flex;justify-content:space-between;align-items:center}
+.header h2{margin:0;color:white}.header p{margin:5px 0 0;font-size:12px}
+.logout{background:#e87524;color:white}
+.login{max-width:400px;margin:60px auto;background:white;padding:22px;border-radius:12px}
+.login h2{text-align:center}
+.login button{width:100%;background:#17365d;color:white;margin-top:10px}
+.main,.page{max-width:850px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;color:#17365d;text-align:left;min-height:110px;padding:16px;border-bottom:4px solid #e87524;box-shadow:0 2px 8px #ddd}
+.card span{display:block;font-size:25px;margin-bottom:10px}
+.panel{background:white;padding:18px;border-radius:10px;margin-bottom:14px;box-shadow:0 2px 8px #ddd}
+.panel h3{border-bottom:2px solid #e87524;padding-bottom:10px}
+.back{background:#17365d;color:white;margin-bottom:14px}
+.primary{width:100%;background:#e87524;color:white;font-weight:bold;margin-top:12px}
+.secondary{width:100%;background:#17365d;color:white;margin-top:10px}
+.menu{width:100%;text-align:left;background:#17365d;color:white;margin:8px 0}
+label{font-weight:bold;display:block;margin-top:10px}
+.radio{display:flex;gap:20px;margin:12px 0;flex-wrap:wrap}
+.radio label{display:flex;align-items:center;gap:6px}
+.radio input{width:auto;margin:0}
+.staff,.record{background:#eef2f7;padding:12px;margin:9px 0;border-radius:7px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.del{background:#b00020;color:white}.edit{background:#e87524;color:white}
+.status{font-size:14px;white-space:pre-wrap;margin-top:10px}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.months button{background:#17365d;color:white}
+@media(max-width:350px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
-
 <body>
 
-<!-- LOGIN -->
-
-<div id="loginScreen" class="login-container">
+<div id="loginScreen" class="login">
 <h2>PAREL Central</h2>
 <p style="text-align:center">Railway Work Management</p>
 <input id="loginId" placeholder="Login ID">
 <input id="password" type="password" placeholder="Password">
-<button class="login-btn" id="loginBtn">Login</button>
-<p id="message"></p>
+<button id="loginBtn">LOGIN</button>
+<p id="loginMessage"></p>
 </div>
-
-<!-- MAIN APP -->
 
 <div id="appScreen" class="hidden">
-
 <header class="header">
-<div>
-<h2>PAREL Central</h2>
-<p>Railway Work Management</p>
-</div>
-<button class="logout-btn" id="logoutBtn">Logout</button>
+<div><h2>PAREL Central</h2><p>Railway Work Management</p></div>
+<button class="logout" id="logoutBtn">Logout</button>
 </header>
 
-<!-- DASHBOARD -->
-
-<main id="homePage" class="main">
-<div class="welcome">
+<div id="homePage" class="main">
 <h2>Dashboard</h2>
-<p>Welcome to PAREL Central</p>
+<div class="grid">
+<button class="card" onclick="showPage('todayPage')"><span>📝</span><b>Today Work</b></button>
+<button class="card" onclick="showPage('taskPage')"><span>📋</span><b>Task Allotted by Supervisor</b></button>
+<button class="card" onclick="showPage('materialPage')"><span>📦</span><b>Material Required</b></button>
+<button class="card" onclick="showPage('equipmentPage')"><span>🔧</span><b>Equipment Replaced</b></button>
+<button class="card" onclick="showPage('attendancePage')"><span>👥</span><b>Attendance</b></button>
+<button class="card" onclick="showPage('monthlyPage')"><span>📊</span><b>Monthly Summary</b></button>
+</div>
 </div>
 
-<div class="dashboard-grid">
-
-<button class="menu-card" onclick="openPage('todayPage')">
-<span class="symbol">📋</span>
-<strong>Today Work</strong>
-<small>Daily work entry and records</small>
-</button>
-
-<button class="menu-card" onclick="openPage('taskPage')">
-<span class="symbol">📝</span>
-<strong>Task Allotted by Supervisor</strong>
-<small>Supervisor assigned tasks</small>
-</button>
-
-<button class="menu-card" onclick="openPage('materialPage')">
-<span class="symbol">📦</span>
-<strong>Material Required</strong>
-<small>Material requirements</small>
-</button>
-
-<button class="menu-card" onclick="openPage('equipmentPage')">
-<span class="symbol">🔧</span>
-<strong>Equipment Replaced</strong>
-<small>Equipment replacement details</small>
-</button>
-
-<button class="menu-card" onclick="openPage('attendancePage')">
-<span class="symbol">👥</span>
-<strong>Attendance</strong>
-<small>Attendance records</small>
-</button>
-
-<button class="menu-card" onclick="openPage('monthlyPage')">
-<span class="symbol">📅</span>
-<strong>Monthly Summary</strong>
-<small>Monthly reports</small>
-</button>
-
-</div>
-</main>
-
-<!-- TODAY WORK -->
-
-<section id="todayPage" class="page hidden">
-<button class="back-btn" onclick="goHome()">← Back to Dashboard</button>
+<div id="todayPage" class="page hidden">
+<button class="back" onclick="showPage('homePage')">← Back</button>
 <div class="panel">
-<h2>Today Work</h2>
-<button class="sub-btn" onclick="openPage('shiftPage')">Date & Shift Details</button>
-<button class="sub-btn" onclick="openStaffPage()">Staff in Shift</button>
-<button class="sub-btn" onclick="openPage('workEntryPage')">Work Entry</button>
-<button class="sub-btn" onclick="loadRecords()">View Records</button>
-<button class="sub-btn" onclick="loadRecords()">Edit Records</button>
+<h3>Today Work</h3>
+<button class="menu" onclick="showPage('shiftPage')">1. Date & Shift Details</button>
+<button class="menu" onclick="openStaffPage()">2. Staff in Shift</button>
+<button class="menu" onclick="showPage('workEntryPage')">3. Work Entry</button>
+<button class="menu" onclick="openRecords()">4. View Records</button>
+<button class="menu" onclick="openRecords()">5. Edit Records</button>
 </div>
-</section>
+</div>
 
-<!-- DATE AND SHIFT -->
-
-<section id="shiftPage" class="page hidden">
-<button class="back-btn" onclick="openPage('todayPage')">← Back to Today Work</button>
+<div id="shiftPage" class="page hidden">
+<button class="back" onclick="showPage('todayPage')">← Back</button>
 <div class="panel">
-<h2>Date & Shift Details</h2>
-
-<label class="label">Work Date</label>
-<input type="date" id="workDate">
-
-<label class="label">Select Shift</label>
+<h3>Date & Shift Details</h3>
+<label>Work Date</label>
+<input type="date" id="shiftDate">
+<label>Shift</label>
 <select id="shiftName">
 <option value="">Select Shift</option>
-<option value="A">A Shift</option>
-<option value="B">B Shift</option>
-<option value="C">C Shift</option>
-<option value="General">General Shift</option>
+<option value="Morning">Morning</option>
+<option value="Evening">Evening</option>
+<option value="Night">Night</option>
 </select>
-
-<button class="primary-btn" onclick="saveShift()">SAVE SHIFT DETAILS</button>
-<p id="shiftMessage" class="status"></p>
+<button class="primary" onclick="saveShift()">SAVE DATE & SHIFT</button>
+<button class="secondary" onclick="openStaffPage()">NEXT: STAFF IN SHIFT</button>
+<p id="shiftStatus" class="status"></p>
 </div>
-</section>
+</div>
 
-<!-- STAFF IN SHIFT -->
-
-<section id="staffPage" class="page hidden">
-<button class="back-btn" onclick="openPage('todayPage')">← Back to Today Work</button>
-
+<div id="staffPage" class="page hidden">
+<button class="back" onclick="showPage('todayPage')">← Back</button>
 <div class="panel">
-<h2>Staff in Shift</h2>
-
-<label class="label">Work Date</label>
+<h3>Staff in Shift</h3>
+<label>Select Work Date</label>
 <input type="date" id="staffDate">
-
-<label class="label">Select Shift</label>
+<label>Select Shift</label>
 <select id="staffShift">
 <option value="">Select Shift</option>
-<option value="A">A Shift</option>
-<option value="B">B Shift</option>
-<option value="C">C Shift</option>
-<option value="General">General Shift</option>
+<option value="Morning">Morning</option>
+<option value="Evening">Evening</option>
+<option value="Night">Night</option>
 </select>
-
-<button class="secondary-btn" onclick="loadStaffForShift()">LOAD SHIFT DETAILS</button>
-
+<button class="secondary" onclick="loadStaff()">LOAD SHIFT DETAILS</button>
 <hr>
-
-<h3>Add Staff</h3>
-<label class="label">Staff Name</label>
+<label>Staff Name</label>
 <input id="staffName" placeholder="Enter Staff Name">
-
-<label class="label">Designation</label>
-<div class="radio-row">
-<label><input type="radio" name="designation" value="MCM" checked> MCM</label>
-<label><input type="radio" name="designation" value="ESM"> ESM</label>
-<label><input type="radio" name="designation" value="Asst"> Asst</label>
-</div>
-
-<button class="secondary-btn" onclick="addStaff()">+ ADD STAFF</button>
-
-<h3>Added Staff List</h3>
-<div id="staffList">No staff added yet.</div>
-
+<label>Designation</label>
+<select id="staffDesignation">
+<option value="">Select Designation</option>
+<option value="MCM">MCM</option>
+<option value="ESM">ESM</option>
+<option value="Asst">Asst</option>
+</select>
+<button class="secondary" onclick="addStaff()">ADD STAFF</button>
+<h3>Staff List</h3>
+<div id="staffList">No staff added.</div>
 <hr>
-
-<h3>Contractor Labour (If Any)</h3>
-<div class="radio-row">
+<label>Contractor Labour (If Any)</label>
+<div class="radio">
 <label><input type="radio" name="contractor" value="Yes" onchange="contractorChanged()"> Yes</label>
 <label><input type="radio" name="contractor" value="No" checked onchange="contractorChanged()"> No</label>
 </div>
-
-<div id="contractorCountBox" class="hidden">
-<label class="label">Number of Contractor Labour</label>
-<input type="number" id="contractorCount" min="1" step="1" placeholder="Enter number">
+<div id="contractorBox" class="hidden">
+<label>Number of Contractor Labour</label>
+<input type="number" id="contractorCount" min="1" placeholder="Enter Number">
+</div>
+<button class="primary" onclick="saveStaffDetails()">SAVE STAFF DETAILS</button>
+<p id="staffStatus" class="status"></p>
+</div>
 </div>
 
-<button class="primary-btn" onclick="saveStaffDetails()">SAVE STAFF DETAILS</button>
-<p id="staffMessage" class="status"></p>
-</div>
-</section>
-
-<!-- VIEW AND EDIT RECORDS -->
-
-<section id="recordsPage" class="page hidden">
-<button class="back-btn" onclick="openPage('todayPage')">← Back to Today Work</button>
+<div id="recordsPage" class="page hidden">
+<button class="back" onclick="showPage('todayPage')">← Back</button>
 <div class="panel">
-<h2>Shift Records</h2>
+<h3>Saved Shift Records</h3>
+<button class="secondary" onclick="loadRecords()">REFRESH RECORDS</button>
 <div id="recordsList">Loading records...</div>
+<p id="recordsStatus" class="status"></p>
 </div>
-</section>
+</div>
 
-<!-- WORK ENTRY -->
+<div id="workEntryPage" class="page hidden">
+<button class="back" onclick="showPage('todayPage')">← Back</button>
+<div class="panel"><h3>Work Entry</h3><p>Work Entry section will be developed next.</p></div>
+</div>
 
-<section id="workEntryPage" class="page hidden">
-<button class="back-btn" onclick="openPage('todayPage')">← Back to Today Work</button>
+<div id="taskPage" class="page hidden"><button class="back" onclick="showPage('homePage')">← Back</button><div class="panel"><h3>Task Allotted by Supervisor</h3><p>Coming soon.</p></div></div>
+<div id="materialPage" class="page hidden"><button class="back" onclick="showPage('homePage')">← Back</button><div class="panel"><h3>Material Required</h3><p>Coming soon.</p></div></div>
+<div id="equipmentPage" class="page hidden"><button class="back" onclick="showPage('homePage')">← Back</button><div class="panel"><h3>Equipment Replaced</h3><p>Coming soon.</p></div></div>
+<div id="attendancePage" class="page hidden"><button class="back" onclick="showPage('homePage')">← Back</button><div class="panel"><h3>Attendance</h3><p>Coming soon.</p></div></div>
+
+<div id="monthlyPage" class="page hidden">
+<button class="back" onclick="showPage('homePage')">← Back</button>
 <div class="panel">
-<h2>Work Entry</h2>
-<p>Work Entry feature will be developed next.</p>
+<h3>Monthly Summary</h3>
+<button class="menu" onclick="showPage('workSummaryPage')">Work Summary</button>
+<button class="menu" onclick="showPage('materialSummaryPage')">Material Replaced Summary</button>
 </div>
-</section>
-
-<!-- OTHER PAGES -->
-
-<section id="taskPage" class="page hidden">
-<button class="back-btn" onclick="goHome()">← Back to Dashboard</button>
-<div class="panel"><h2>Task Allotted by Supervisor</h2><p>Supervisor assigned tasks will appear here.</p></div>
-</section>
-
-<section id="materialPage" class="page hidden">
-<button class="back-btn" onclick="goHome()">← Back to Dashboard</button>
-<div class="panel"><h2>Material Required</h2><p>Material requirements will appear here.</p></div>
-</section>
-
-<section id="equipmentPage" class="page hidden">
-<button class="back-btn" onclick="goHome()">← Back to Dashboard</button>
-<div class="panel"><h2>Equipment Replaced</h2><p>Equipment replacement details will appear here.</p></div>
-</section>
-
-<section id="attendancePage" class="page hidden">
-<button class="back-btn" onclick="goHome()">← Back to Dashboard</button>
-<div class="panel"><h2>Attendance</h2><p>Attendance records will appear here.</p></div>
-</section>
-
-<!-- MONTHLY SUMMARY -->
-
-<section id="monthlyPage" class="page hidden">
-<button class="back-btn" onclick="goHome()">← Back to Dashboard</button>
-<div class="panel">
-<h2>Monthly Summary</h2>
-<button class="sub-btn" onclick="openPage('workSummaryPage')">Work Summary</button>
-<button class="sub-btn" onclick="openPage('materialSummaryPage')">Material Replaced Summary</button>
 </div>
-</section>
 
-<section id="workSummaryPage" class="page hidden">
-<button class="back-btn" onclick="openPage('monthlyPage')">← Back to Monthly Summary</button>
-<div class="panel">
-<h2>Monthly Work Summary</h2>
-<p>Select Month</p>
-<div class="month-grid">
-<button class="month-btn">January</button>
-<button class="month-btn">February</button>
-<button class="month-btn">March</button>
-<button class="month-btn">April</button>
-<button class="month-btn">May</button>
-<button class="month-btn">June</button>
-<button class="month-btn">July</button>
-<button class="month-btn">August</button>
-<button class="month-btn">September</button>
-<button class="month-btn">October</button>
-<button class="month-btn">November</button>
-<button class="month-btn">December</button>
+<div id="workSummaryPage" class="page hidden">
+<button class="back" onclick="showPage('monthlyPage')">← Back</button>
+<div class="panel"><h3>Monthly Work Summary</h3><div class="months" id="monthButtons"></div></div>
 </div>
-<p>Monthly work details will appear here.</p>
+<div id="materialSummaryPage" class="page hidden">
+<button class="back" onclick="showPage('monthlyPage')">← Back</button>
+<div class="panel"><h3>Material Replaced Summary</h3><p>Coming soon.</p></div>
 </div>
-</section>
 
-<section id="materialSummaryPage" class="page hidden">
-<button class="back-btn" onclick="openPage('monthlyPage')">← Back to Monthly Summary</button>
-<div class="panel"><h2>Material Replaced Summary</h2><p>Monthly material details will appear here.</p></div>
-</section>
-
-<div class="footer">PAREL Central | Railway Work Management</div>
 </div>
 
 <script type="module">
-
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {
-getAuth,
-signInWithEmailAndPassword,
-onAuthStateChanged,
-signOut
+ getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-
 import {
-getFirestore,
-doc,
-setDoc,
-getDoc,
-collection,
-getDocs,
-serverTimestamp
+ getFirestore,doc,setDoc,getDoc,collection,getDocs,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-const firebaseConfig = {
-apiKey: "AIzaSyCWMtEQfk8PKQ3shB914z2b3_kUJ9hC6DQ",
-authDomain: "parel-central.firebaseapp.com",
-projectId: "parel-central",
-storageBucket: "parel-central.firebasestorage.app",
-messagingSenderId: "879332231358",
-appId: "1:879332231358:web:bd4cecab5593e93e5336ef"
+const firebaseConfig={
+ apiKey:"AIzaSyCWMtEQfk8PKQ3shB914z2b3_kUJ9hC6DQ",
+ authDomain:"parel-central.firebaseapp.com",
+ projectId:"parel-central",
+ storageBucket:"parel-central.firebasestorage.app",
+ messagingSenderId:"879332231358",
+ appId:"1:879332231358:web:bd4cecab5593e93e5336ef"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-const ADMIN_EMAIL = "rustamkhan.30@gmail.com";
+let staffMembers=[];
+let currentRecordId=null;
 
-const loginScreen = document.getElementById("loginScreen");
-const appScreen = document.getElementById("appScreen");
-const message = document.getElementById("message");
+const $=id=>document.getElementById(id);
+const shiftId=(date,shift)=>date+"_"+shift;
 
-let staffMembers = [];
-let editingRecordId = null;
-
-function recordId(date, shift) {
-return date + "_" + shift;
+function showPage(id){
+ document.querySelectorAll(".main,.page").forEach(p=>p.classList.add("hidden"));
+ $(id).classList.remove("hidden");
+ window.scrollTo(0,0);
 }
+window.showPage=showPage;
 
-function selectedDesignation() {
-const selected = document.querySelector('input[name="designation"]:checked');
-return selected ? selected.value : "MCM";
+function showApp(user){
+ $("loginScreen").classList.add("hidden");
+ $("appScreen").classList.remove("hidden");
+ showPage("homePage");
 }
-
-function selectedContractor() {
-const selected = document.querySelector('input[name="contractor"]:checked');
-return selected ? selected.value : "No";
-}
-
-// LOGIN
-
-document.getElementById("loginBtn").addEventListener("click", async () => {
-const id = document.getElementById("loginId").value.trim();
-const password = document.getElementById("password").value;
-
-if (id.toLowerCase() !== "parel") {
-message.textContent = "Invalid Login ID";
-return;
-}
-
-if (!password) {
-message.textContent = "Enter Password";
-return;
-}
-
-message.textContent = "Please wait...";
-
-try {
-await signInWithEmailAndPassword(auth, ADMIN_EMAIL, password);
-message.textContent = "";
-} catch (error) {
-message.textContent = "Login failed. Check credentials.";
-console.error(error);
-}
+onAuthStateChanged(auth,user=>{
+ if(user) showApp(user);
+ else{
+  $("appScreen").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+ }
 });
 
-// AUTH CHECK
-
-onAuthStateChanged(auth, (user) => {
-if (user) {
-loginScreen.classList.add("hidden");
-appScreen.classList.remove("hidden");
-goHome();
-} else {
-appScreen.classList.add("hidden");
-loginScreen.classList.remove("hidden");
-}
+$("loginBtn").addEventListener("click",async()=>{
+ const id=$("loginId").value.trim();
+ const password=$("password").value;
+ $("loginMessage").textContent="Please wait...";
+ if(id!=="parel"){
+  $("loginMessage").textContent="Invalid login ID";
+  return;
+ }
+ try{
+  await signInWithEmailAndPassword(auth,"rustamkhan.30@gmail.com",password);
+  $("loginMessage").textContent="";
+ }catch(e){
+  $("loginMessage").textContent="Login failed: "+e.message;
+ }
 });
 
-// LOGOUT
-
-document.getElementById("logoutBtn").addEventListener("click", async () => {
-await signOut(auth);
+$("logoutBtn").addEventListener("click",async()=>{
+ await signOut(auth);
 });
 
-// NAVIGATION
-
-window.openPage = function(pageId) {
-const pages = document.querySelectorAll("#appScreen .main, #appScreen .page");
-pages.forEach(page => page.classList.add("hidden"));
-document.getElementById(pageId).classList.remove("hidden");
-};
-
-window.goHome = function() {
-openPage("homePage");
-};
-
-// SAVE DATE AND SHIFT
-
-window.saveShift = async function() {
-const date = document.getElementById("workDate").value;
-const shift = document.getElementById("shiftName").value;
-const status = document.getElementById("shiftMessage");
-
-if (!date || !shift) {
-status.textContent = "Please select Work Date and Shift.";
-return;
+function validShift(date,shift){
+ if(!date){alert("Please select work date.");return false;}
+ if(!shift){alert("Please select shift.");return false;}
+ return true;
 }
 
-status.textContent = "Saving...";
-
-try {
-const id = recordId(date, shift);
-const ref = doc(db, "shiftDetails", id);
-const existing = await getDoc(ref);
-
-await setDoc(ref, {
-workDate: date,
-shift: shift,
-createdAt: existing.exists() ? existing.data().createdAt : serverTimestamp(),
-updatedAt: serverTimestamp()
-}, {merge: true});
-
-status.textContent = "Shift Details Saved Successfully.";
-
-} catch (error) {
-status.textContent = "Error saving shift details: " + error.message;
-console.error(error);
+async function saveShift(){
+ const date=$("shiftDate").value;
+ const shift=$("shiftName").value;
+ if(!validShift(date,shift))return;
+ try{
+  const id=shiftId(date,shift);
+  await setDoc(doc(db,"shiftDetails",id),{
+   workDate:date,
+   shift:shift,
+   updatedAt:serverTimestamp()
+  },{merge:true});
+  currentRecordId=id;
+  $("staffDate").value=date;
+  $("staffShift").value=shift;
+  $("shiftStatus").textContent="Date & Shift saved successfully.";
+ }catch(e){
+  $("shiftStatus").textContent="Error: "+e.message;
+ }
 }
-};
+window.saveShift=saveShift;
 
-// OPEN STAFF PAGE
+function openStaffPage(){
+ if($("shiftDate").value)$("staffDate").value=$("shiftDate").value;
+ if($("shiftName").value)$("staffShift").value=$("shiftName").value;
+ showPage("staffPage");
+}
+window.openStaffPage=openStaffPage;
 
-window.openStaffPage = function() {
-const date = document.getElementById("workDate").value;
-const shift = document.getElementById("shiftName").value;
+async function loadStaff(){
+ const date=$("staffDate").value;
+ const shift=$("staffShift").value;
+ if(!validShift(date,shift))return;
+ const id=shiftId(date,shift);
+ try{
+  const snap=await getDoc(doc(db,"shiftDetails",id));
+  if(!snap.exists()){
+   staffMembers=[];
+   currentRecordId=id;
+   renderStaff();
+   $("contractorCount").value="";
+   document.querySelector('input[name="contractor"][value="No"]').checked=true;
+   contractorChanged();
+   $("staffStatus").textContent="No saved record found. You can add staff.";
+   return;
+  }
+  const data=snap.data();
+  currentRecordId=id;
+  staffMembers=Array.isArray(data.staff)?data.staff:[];
+  const contractor=data.contractor||"No";
+  document.querySelectorAll('input[name="contractor"]').forEach(r=>r.checked=(r.value===contractor));
+  $("contractorCount").value=data.contractorCount||"";
+  contractorChanged();
+  renderStaff();
+  $("staffStatus").textContent="Shift details loaded.";
+ }catch(e){
+  $("staffStatus").textContent="Error: "+e.message;
+ }
+}
+window.loadStaff=loadStaff;
 
-document.getElementById("staffDate").value = date;
-document.getElementById("staffShift").value = shift;
+function addStaff(){
+ const name=$("staffName").value.trim();
+ const designation=$("staffDesignation").value;
+ if(!name){alert("Enter staff name.");return;}
+ if(!designation){alert("Select designation.");return;}
+ staffMembers.push({name,designation});
+ $("staffName").value="";
+ $("staffDesignation").value="";
+ renderStaff();
+}
+window.addStaff=addStaff;
 
-staffMembers = [];
-editingRecordId = null;
-renderStaffList();
-document.getElementById("staffMessage").textContent = "";
-openPage("staffPage");
-};
+function removeStaff(index){
+ staffMembers.splice(index,1);
+ renderStaff();
+}
+window.removeStaff=removeStaff;
 
-// ADD STAFF
-
-window.addStaff = function() {
-const name = document.getElementById("staffName").value.trim();
-const designation = selectedDesignation();
-
-if (!name) {
-alert("Please enter Staff Name.");
-return;
+function renderStaff(){
+ const list=$("staffList");
+ list.replaceChildren();
+ if(staffMembers.length===0){
+  list.textContent="No staff added.";
+  return;
+ }
+ staffMembers.forEach((person,index)=>{
+  const item=document.createElement("div");
+  item.className="staff";
+  const info=document.createElement("span");
+  info.textContent=(index+1)+". "+person.name+" — "+person.designation;
+  const btn=document.createElement("button");
+  btn.className="del";
+  btn.textContent="Remove";
+  btn.addEventListener("click",()=>removeStaff(index));
+  item.append(info,btn);
+  list.appendChild(item);
+ });
 }
 
-staffMembers.push({
-name: name,
-designation: designation
+function contractorChanged(){
+ const selected=document.querySelector('input[name="contractor"]:checked')?.value;
+ $("contractorBox").classList.toggle("hidden",selected!=="Yes");
+ if(selected==="No")$("contractorCount").value="";
+}
+window.contractorChanged=contractorChanged;
+
+async function saveStaffDetails(){
+ const date=$("staffDate").value;
+ const shift=$("staffShift").value;
+ if(!validShift(date,shift))return;
+
+ const contractor=document.querySelector('input[name="contractor"]:checked')?.value||"No";
+ let count=0;
+ if(contractor==="Yes"){
+  count=Number($("contractorCount").value);
+  if(!Number.isInteger(count)||count<1){
+   alert("Enter valid contractor labour number.");
+   return;
+  }
+ }
+ try{
+  const id=shiftId(date,shift);
+  await setDoc(doc(db,"shiftDetails",id),{
+   workDate:date,
+   shift:shift,
+   staff:staffMembers,
+   contractor:contractor,
+   contractorCount:count,
+   updatedAt:serverTimestamp()
+  },{merge:true});
+  currentRecordId=id;
+  $("staffStatus").textContent="Staff details saved successfully.";
+ }catch(e){
+  $("staffStatus").textContent="Error: "+e.message;
+ }
+}
+window.saveStaffDetails=saveStaffDetails;
+
+function openRecords(){
+ showPage("recordsPage");
+ loadRecords();
+}
+window.openRecords=openRecords;
+
+async function loadRecords(){
+ $("recordsList").textContent="Loading records...";
+ try{
+  const snap=await getDocs(collection(db,"shiftDetails"));
+  const records=[];
+  snap.forEach(item=>records.push({id:item.id,...item.data()}));
+  records.sort((a,b)=>(b.workDate||"").localeCompare(a.workDate||""));
+  const list=$("recordsList");
+  list.replaceChildren();
+  if(records.length===0){
+   list.textContent="No saved records found.";
+   return;
+  }
+  records.forEach(record=>{
+   const item=document.createElement("div");
+   item.className="record";
+   const info=document.createElement("span");
+   info.textContent=(record.workDate||"No date")+" | "+(record.shift||"No shift")+" | Staff: "+(record.staff?.length||0);
+   const btn=document.createElement("button");
+   btn.className="edit";
+   btn.textContent="Edit";
+   btn.addEventListener("click",()=>editRecord(record));
+   item.append(info,btn);
+   list.appendChild(item);
+  });
+  $("recordsStatus").textContent=records.length+" record(s) found.";
+ }catch(e){
+  $("recordsList").textContent="Unable to load records.";
+  $("recordsStatus").textContent="Error: "+e.message;
+ }
+}
+window.loadRecords=loadRecords;
+
+function editRecord(record){
+ currentRecordId=record.id;
+ $("staffDate").value=record.workDate||"";
+ $("staffShift").value=record.shift||"";
+ $("shiftDate").value=record.workDate||"";
+ $("shiftName").value=record.shift||"";
+ staffMembers=Array.isArray(record.staff)?record.staff.map(s=>({...s})):[];
+ const contractor=record.contractor||"No";
+ document.querySelectorAll('input[name="contractor"]').forEach(r=>r.checked=r.value===contractor);
+ $("contractorCount").value=record.contractorCount||"";
+ contractorChanged();
+ renderStaff();
+ $("staffStatus").textContent="Record loaded. Edit details and save.";
+ showPage("staffPage");
+}
+window.editRecord=editRecord;
+
+const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+months.forEach(month=>{
+ const btn=document.createElement("button");
+ btn.className="month-btn";
+ btn.textContent=month;
+ btn.addEventListener("click",()=>alert(month+" work summary will be connected after Work Entry is developed."));
+ $("monthButtons").appendChild(btn);
 });
 
-document.getElementById("staffName").value = "";
-renderStaffList();
-};
-
-// DISPLAY STAFF
-
-function renderStaffList() {
-const list = document.getElementById("staffList");
-
-if (staffMembers.length === 0) {
-list.textContent = "No staff added yet.";
-return;
-}
-
-list.innerHTML = "";
-
-staffMembers.forEach((staff, index) => {
-const item = document.createElement("div");
-item.className = "staff-item";
-
-const details = document.createElement("span");
-details.textContent = staff.name + " - " + staff.designation;
-
-const remove = document.createElement("button");
-remove.className = "delete-btn";
-remove.textContent = "Delete";
-
-remove.addEventListener("click", () => {
-staffMembers.splice(index, 1);
-renderStaffList();
-});
-
-item.appendChild(details);
-item.appendChild(remove);
-list.appendChild(item);
-});
-}
-
-// CONTRACTOR DISPLAY
-
-window.contractorChanged = function() {
-const value = selectedContractor();
-const box = document.getElementById("contractorCountBox");
-
-if (value === "Yes") {
-box.classList.remove("hidden");
-} else {
-box.classList.add("hidden");
-document.getElementById("contractorCount").value = "";
-}
-};
-
-// LOAD EXISTING STAFF
-
-window.loadStaffForShift = async function() {
-const date = document.getElementById("staffDate").value;
-const shift = document.getElementById("staffShift").value;
-const status = document.getElementById("staffMessage");
-
-if (!date || !shift) {
-status.textContent = "Please select Date and Shift.";
-return;
-}
-
-status.textContent = "Loading...";
-
-try {
-const id = recordId(date, shift);
-const snapshot = await getDoc(doc(db, "shiftDetails", id));
-
-if (!snapshot.exists()) {
-staffMembers = [];
-editingRecordId = id;
-renderStaffList();
-document.getElementById("contractorCount").value = "";
-document.querySelector('input[name="contractor"][value="No"]').checked = true;
-contractorChanged();
-status.textContent = "No saved staff details found. You can add staff now.";
-return;
-}
-
-const data = snapshot.data();
-
-staffMembers = Array.isArray(data.staff) ? data.staff : [];
-editingRecordId = id;
-
-document.getElementById("contractorCount").value = data.contractorCount || "";
-
-const contractorValue = data.contractor === "Yes" ? "Yes" : "No";
-document.querySelector('input[name="contractor"][value="' + contractorValue + '"]').checked = true;
-
-contractorChanged();
-renderStaffList();
-
-status.textContent = "Shift details loaded successfully.";
-
-} catch (error) {
-status.textContent = "Error loading details: " + error.message;
-console.error(error);
-}
-};
-
-// SAVE STAFF DETAILS
-
-window.saveStaffDetails = async function() {
-const date = document.getElementById("staffDate").value;
-const shift = document.getElementById("staffShift").value;
-const contractor = selectedContractor();
-const countValue = document.getElementById("contractorCount").value;
-const status = document.getElementById("staffMessage");
-
-if (!date || !shift) {
-status.textContent = "Please select Date and Shift.";
-return;
-}
-
-if (contractor === "Yes" && (!countValue || Number(countValue) < 1)) {
-status.textContent = "Please enter valid Contractor Labour count.";
-return;
-}
-
-status.textContent = "Saving Staff Details...";
-
-try {
-const id = recordId(date, shift);
-const ref = doc(db, "shiftDetails", id);
-const existing = await getDoc(ref);
-
-await setDoc(ref, {
-workDate: date,
-shift: shift,
-staff: staffMembers,
-contractor: contractor,
-contractorCount: contractor === "Yes" ? Number(countValue) : 0,
-updatedAt: serverTimestamp(),
-createdAt: existing.exists() ? existing.data().createdAt : serverTimestamp()
-}, {merge: true});
-
-editingRecordId = id;
-status.textContent = "Staff Details Saved Successfully.";
-
-} catch (error) {
-status.textContent = "Error saving staff details: " + error.message;
-console.error(error);
-}
-};
-
-// VIEW RECORDS
-
-window.loadRecords = async function() {
-openPage("recordsPage");
-
-const list = document.getElementById("recordsList");
-list.textContent = "Loading records...";
-
-try {
-const snapshot = await getDocs(collection(db, "shiftDetails"));
-
-list.innerHTML = "";
-
-if (snapshot.empty) {
-list.textContent = "No shift records found.";
-return;
-}
-
-const records = [];
-snapshot.forEach(item => records.push({id:item.id, ...item.data()}));
-
-records.sort((a,b) => (b.workDate || "").localeCompare(a.workDate || ""));
-
-records.forEach(record => {
-const item = document.createElement("div");
-item.className = "record-item";
-
-const details = document.createElement("div");
-details.textContent =
-(record.workDate || "") + " | " +
-(record.shift || "") + " Shift | Staff: " +
-(Array.isArray(record.staff) ? record.staff.length : 0) +
-" | Contractor: " + (record.contractorCount || 0);
-
-const edit = document.createElement("button");
-edit.className = "edit-btn";
-edit.textContent = "Edit";
-
-edit.addEventListener("click", () => editRecord(record));
-
-item.appendChild(details);
-item.appendChild(edit);
-list.appendChild(item);
-});
-
-} catch (error) {
-list.textContent = "Error loading records: " + error.message;
-console.error(error);
-}
-};
-
-// EDIT RECORD
-
-function editRecord(record) {
-document.getElementById("staffDate").value = record.workDate || "";
-document.getElementById("staffShift").value = record.shift || "";
-
-staffMembers = Array.isArray(record.staff) ? [...record.staff] : [];
-editingRecordId = record.id;
-
-const contractor = record.contractor === "Yes" ? "Yes" : "No";
-document.querySelector('input[name="contractor"][value="' + contractor + '"]').checked = true;
-
-document.getElementById("contractorCount").value = record.contractorCount || "";
-
-contractorChanged();
-renderStaffList();
-
-document.getElementById("staffMessage").textContent =
-"Editing " + record.workDate + " | " + record.shift + " Shift";
-
-openPage("staffPage");
-}
-
+const today=new Date().toISOString().slice(0,10);
+$("shiftDate").value=today;
+$("staffDate").value=today;
 </script>
-
 </body>
 </html>
