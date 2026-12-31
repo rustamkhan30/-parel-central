@@ -9,7 +9,8 @@
 *{box-sizing:border-box}
 body{margin:0;background:#eef2f7;color:#17365d;font-family:Arial,sans-serif}
 .hidden{display:none!important}
-input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #aaa;border-radius:6px;font-size:16px}
+input,select,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #aaa;border-radius:6px;font-size:16px;background:white}
+textarea{min-height:180px;resize:vertical}
 button{border:0;border-radius:7px;padding:12px;cursor:pointer;font-size:15px}
 .header{background:#17365d;color:white;padding:16px;display:flex;justify-content:space-between;align-items:center}
 .header h2{margin:0;color:white}.header p{margin:5px 0 0;font-size:12px}
@@ -36,6 +37,7 @@ label{font-weight:bold;display:block;margin-top:10px}
 .status{font-size:14px;white-space:pre-wrap;margin-top:10px}
 .months{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .months button{background:#17365d;color:white}
+.info{background:#eef2f7;padding:12px;border-radius:7px;margin:10px 0}
 @media(max-width:350px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -74,7 +76,7 @@ label{font-weight:bold;display:block;margin-top:10px}
 <h3>Today Work</h3>
 <button class="menu" onclick="showPage('shiftPage')">1. Date & Shift Details</button>
 <button class="menu" onclick="openStaffPage()">2. Staff in Shift</button>
-<button class="menu" onclick="showPage('workEntryPage')">3. Work Entry</button>
+<button class="menu" onclick="openWorkPage()">3. Work Entry</button>
 <button class="menu" onclick="openRecords()">4. View Records</button>
 <button class="menu" onclick="openRecords()">5. Edit Records</button>
 </div>
@@ -141,6 +143,26 @@ label{font-weight:bold;display:block;margin-top:10px}
 </div>
 </div>
 
+<!-- WORK ENTRY -->
+<div id="workEntryPage" class="page hidden">
+<button class="back" onclick="showPage('todayPage')">← Back</button>
+<div class="panel">
+<h3>Work Entry</h3>
+<div class="info">
+<label>Work Date</label>
+<div id="workDateDisplay">Not selected</div>
+<label>Shift</label>
+<div id="workShiftDisplay">Not selected</div>
+</div>
+<button class="secondary" onclick="loadWorkEntry()">LOAD WORK DETAILS</button>
+<label>Work Details</label>
+<textarea id="workDetails" placeholder="Enter today's work details here..."></textarea>
+<button class="primary" onclick="saveWorkDetails()">SAVE WORK DETAILS</button>
+<p id="workStatus" class="status"></p>
+</div>
+</div>
+
+<!-- RECORDS -->
 <div id="recordsPage" class="page hidden">
 <button class="back" onclick="showPage('todayPage')">← Back</button>
 <div class="panel">
@@ -149,11 +171,6 @@ label{font-weight:bold;display:block;margin-top:10px}
 <div id="recordsList">Loading records...</div>
 <p id="recordsStatus" class="status"></p>
 </div>
-</div>
-
-<div id="workEntryPage" class="page hidden">
-<button class="back" onclick="showPage('todayPage')">← Back</button>
-<div class="panel"><h3>Work Entry</h3><p>Work Entry section will be developed next.</p></div>
 </div>
 
 <div id="taskPage" class="page hidden"><button class="back" onclick="showPage('homePage')">← Back</button><div class="panel"><h3>Task Allotted by Supervisor</h3><p>Coming soon.</p></div></div>
@@ -178,7 +195,6 @@ label{font-weight:bold;display:block;margin-top:10px}
 <button class="back" onclick="showPage('monthlyPage')">← Back</button>
 <div class="panel"><h3>Material Replaced Summary</h3><p>Coming soon.</p></div>
 </div>
-
 </div>
 
 <script type="module">
@@ -216,14 +232,12 @@ function showPage(id){
 }
 window.showPage=showPage;
 
-function showApp(user){
- $("loginScreen").classList.add("hidden");
- $("appScreen").classList.remove("hidden");
- showPage("homePage");
-}
 onAuthStateChanged(auth,user=>{
- if(user) showApp(user);
- else{
+ if(user){
+  $("loginScreen").classList.add("hidden");
+  $("appScreen").classList.remove("hidden");
+  showPage("homePage");
+ }else{
   $("appScreen").classList.add("hidden");
   $("loginScreen").classList.remove("hidden");
  }
@@ -245,9 +259,7 @@ $("loginBtn").addEventListener("click",async()=>{
  }
 });
 
-$("logoutBtn").addEventListener("click",async()=>{
- await signOut(auth);
-});
+$("logoutBtn").addEventListener("click",async()=>signOut(auth));
 
 function validShift(date,shift){
  if(!date){alert("Please select work date.");return false;}
@@ -262,17 +274,13 @@ async function saveShift(){
  try{
   const id=shiftId(date,shift);
   await setDoc(doc(db,"shiftDetails",id),{
-   workDate:date,
-   shift:shift,
-   updatedAt:serverTimestamp()
+   workDate:date,shift:shift,updatedAt:serverTimestamp()
   },{merge:true});
   currentRecordId=id;
   $("staffDate").value=date;
   $("staffShift").value=shift;
   $("shiftStatus").textContent="Date & Shift saved successfully.";
- }catch(e){
-  $("shiftStatus").textContent="Error: "+e.message;
- }
+ }catch(e){$("shiftStatus").textContent="Error: "+e.message;}
 }
 window.saveShift=saveShift;
 
@@ -284,34 +292,21 @@ function openStaffPage(){
 window.openStaffPage=openStaffPage;
 
 async function loadStaff(){
- const date=$("staffDate").value;
- const shift=$("staffShift").value;
+ const date=$("staffDate").value,shift=$("staffShift").value;
  if(!validShift(date,shift))return;
- const id=shiftId(date,shift);
  try{
+  const id=shiftId(date,shift);
   const snap=await getDoc(doc(db,"shiftDetails",id));
-  if(!snap.exists()){
-   staffMembers=[];
-   currentRecordId=id;
-   renderStaff();
-   $("contractorCount").value="";
-   document.querySelector('input[name="contractor"][value="No"]').checked=true;
-   contractorChanged();
-   $("staffStatus").textContent="No saved record found. You can add staff.";
-   return;
-  }
-  const data=snap.data();
   currentRecordId=id;
-  staffMembers=Array.isArray(data.staff)?data.staff:[];
+  staffMembers=snap.exists()&&Array.isArray(snap.data().staff)?snap.data().staff:[];
+  const data=snap.exists()?snap.data():{};
   const contractor=data.contractor||"No";
-  document.querySelectorAll('input[name="contractor"]').forEach(r=>r.checked=(r.value===contractor));
+  document.querySelectorAll('input[name="contractor"]').forEach(r=>r.checked=r.value===contractor);
   $("contractorCount").value=data.contractorCount||"";
   contractorChanged();
   renderStaff();
-  $("staffStatus").textContent="Shift details loaded.";
- }catch(e){
-  $("staffStatus").textContent="Error: "+e.message;
- }
+  $("staffStatus").textContent=snap.exists()?"Shift details loaded.":"No saved record found. Add staff.";
+ }catch(e){$("staffStatus").textContent="Error: "+e.message;}
 }
 window.loadStaff=loadStaff;
 
@@ -327,30 +322,22 @@ function addStaff(){
 }
 window.addStaff=addStaff;
 
-function removeStaff(index){
- staffMembers.splice(index,1);
- renderStaff();
-}
+function removeStaff(index){staffMembers.splice(index,1);renderStaff();}
 window.removeStaff=removeStaff;
 
 function renderStaff(){
  const list=$("staffList");
  list.replaceChildren();
- if(staffMembers.length===0){
-  list.textContent="No staff added.";
-  return;
- }
+ if(!staffMembers.length){list.textContent="No staff added.";return;}
  staffMembers.forEach((person,index)=>{
   const item=document.createElement("div");
   item.className="staff";
   const info=document.createElement("span");
   info.textContent=(index+1)+". "+person.name+" — "+person.designation;
   const btn=document.createElement("button");
-  btn.className="del";
-  btn.textContent="Remove";
+  btn.className="del";btn.textContent="Remove";
   btn.addEventListener("click",()=>removeStaff(index));
-  item.append(info,btn);
-  list.appendChild(item);
+  item.append(info,btn);list.appendChild(item);
  });
 }
 
@@ -362,41 +349,83 @@ function contractorChanged(){
 window.contractorChanged=contractorChanged;
 
 async function saveStaffDetails(){
- const date=$("staffDate").value;
- const shift=$("staffShift").value;
+ const date=$("staffDate").value,shift=$("staffShift").value;
  if(!validShift(date,shift))return;
-
  const contractor=document.querySelector('input[name="contractor"]:checked')?.value||"No";
  let count=0;
  if(contractor==="Yes"){
   count=Number($("contractorCount").value);
-  if(!Number.isInteger(count)||count<1){
-   alert("Enter valid contractor labour number.");
-   return;
-  }
+  if(!Number.isInteger(count)||count<1){alert("Enter valid contractor labour number.");return;}
  }
+ try{
+  const id=shiftId(date,shift);
+  await setDoc(doc(db,"shiftDetails",id),{
+   workDate:date,shift:shift,staff:staffMembers,
+   contractor:contractor,contractorCount:count,
+   updatedAt:serverTimestamp()
+  },{merge:true});
+  currentRecordId=id;
+  $("staffStatus").textContent="Staff details saved successfully.";
+ }catch(e){$("staffStatus").textContent="Error: "+e.message;}
+}
+window.saveStaffDetails=saveStaffDetails;
+
+/* WORK ENTRY */
+function getSelectedShift(){
+ const date=$("staffDate").value||$("shiftDate").value;
+ const shift=$("staffShift").value||$("shiftName").value;
+ return {date,shift};
+}
+
+async function openWorkPage(){
+ const {date,shift}=getSelectedShift();
+ if(!validShift(date,shift)){
+  showPage("shiftPage");
+  return;
+ }
+ $("workDateDisplay").textContent=date;
+ $("workShiftDisplay").textContent=shift;
+ $("workDetails").value="";
+ $("workStatus").textContent="";
+ showPage("workEntryPage");
+ await loadWorkEntry();
+}
+window.openWorkPage=openWorkPage;
+
+async function loadWorkEntry(){
+ const {date,shift}=getSelectedShift();
+ if(!validShift(date,shift))return;
+ $("workDateDisplay").textContent=date;
+ $("workShiftDisplay").textContent=shift;
+ try{
+  const snap=await getDoc(doc(db,"shiftDetails",shiftId(date,shift)));
+  $("workDetails").value=snap.exists()?snap.data().workDetails||"":"";
+  $("workStatus").textContent=snap.exists()&&snap.data().workDetails?"Saved work details loaded.":"No work entry saved yet.";
+ }catch(e){$("workStatus").textContent="Error: "+e.message;}
+}
+window.loadWorkEntry=loadWorkEntry;
+
+async function saveWorkDetails(){
+ const {date,shift}=getSelectedShift();
+ if(!validShift(date,shift))return;
+ const details=$("workDetails").value.trim();
+ if(!details){alert("Please enter Work Details.");return;}
  try{
   const id=shiftId(date,shift);
   await setDoc(doc(db,"shiftDetails",id),{
    workDate:date,
    shift:shift,
-   staff:staffMembers,
-   contractor:contractor,
-   contractorCount:count,
+   workDetails:details,
    updatedAt:serverTimestamp()
   },{merge:true});
   currentRecordId=id;
-  $("staffStatus").textContent="Staff details saved successfully.";
- }catch(e){
-  $("staffStatus").textContent="Error: "+e.message;
- }
+  $("workStatus").textContent="Work details saved successfully.";
+ }catch(e){$("workStatus").textContent="Error: "+e.message;}
 }
-window.saveStaffDetails=saveStaffDetails;
+window.saveWorkDetails=saveWorkDetails;
 
-function openRecords(){
- showPage("recordsPage");
- loadRecords();
-}
+/* VIEW AND EDIT RECORDS */
+function openRecords(){showPage("recordsPage");loadRecords();}
 window.openRecords=openRecords;
 
 async function loadRecords(){
@@ -406,23 +435,15 @@ async function loadRecords(){
   const records=[];
   snap.forEach(item=>records.push({id:item.id,...item.data()}));
   records.sort((a,b)=>(b.workDate||"").localeCompare(a.workDate||""));
-  const list=$("recordsList");
-  list.replaceChildren();
-  if(records.length===0){
-   list.textContent="No saved records found.";
-   return;
-  }
+  const list=$("recordsList");list.replaceChildren();
+  if(!records.length){list.textContent="No saved records found.";return;}
   records.forEach(record=>{
-   const item=document.createElement("div");
-   item.className="record";
+   const item=document.createElement("div");item.className="record";
    const info=document.createElement("span");
-   info.textContent=(record.workDate||"No date")+" | "+(record.shift||"No shift")+" | Staff: "+(record.staff?.length||0);
-   const btn=document.createElement("button");
-   btn.className="edit";
-   btn.textContent="Edit";
+   info.textContent=(record.workDate||"No date")+" | "+(record.shift||"No shift")+" | Staff: "+(record.staff?.length||0)+" | Work: "+(record.workDetails?"Saved":"Not entered");
+   const btn=document.createElement("button");btn.className="edit";btn.textContent="Edit";
    btn.addEventListener("click",()=>editRecord(record));
-   item.append(info,btn);
-   list.appendChild(item);
+   item.append(info,btn);list.appendChild(item);
   });
   $("recordsStatus").textContent=records.length+" record(s) found.";
  }catch(e){
@@ -442,9 +463,8 @@ function editRecord(record){
  const contractor=record.contractor||"No";
  document.querySelectorAll('input[name="contractor"]').forEach(r=>r.checked=r.value===contractor);
  $("contractorCount").value=record.contractorCount||"";
- contractorChanged();
- renderStaff();
- $("staffStatus").textContent="Record loaded. Edit details and save.";
+ contractorChanged();renderStaff();
+ $("staffStatus").textContent="Record loaded. Edit staff and save.";
  showPage("staffPage");
 }
 window.editRecord=editRecord;
@@ -452,13 +472,12 @@ window.editRecord=editRecord;
 const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
 months.forEach(month=>{
  const btn=document.createElement("button");
- btn.className="month-btn";
  btn.textContent=month;
- btn.addEventListener("click",()=>alert(month+" work summary will be connected after Work Entry is developed."));
+ btn.addEventListener("click",()=>alert(month+" work summary will be connected after monthly summary update."));
  $("monthButtons").appendChild(btn);
 });
 
-const today=new Date().toISOString().slice(0,10);
+const today=new Date().toLocaleDateString("en-CA");
 $("shiftDate").value=today;
 $("staffDate").value=today;
 </script>
