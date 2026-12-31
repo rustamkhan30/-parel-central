@@ -13,7 +13,8 @@ input,select,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #aaa
 textarea{min-height:180px;resize:vertical}
 button{border:0;border-radius:7px;padding:12px;cursor:pointer;font-size:15px}
 .header{background:#17365d;color:white;padding:16px;display:flex;justify-content:space-between;align-items:center}
-.header h2{margin:0;color:white}.header p{margin:5px 0 0;font-size:12px}
+.header h2{margin:0;color:white}
+.header p{margin:5px 0 0;font-size:12px}
 .logout{background:#e87524;color:white}
 .login{max-width:400px;margin:60px auto;background:white;padding:22px;border-radius:12px}
 .login h2{text-align:center}
@@ -33,11 +34,16 @@ label{font-weight:bold;display:block;margin-top:10px}
 .radio label{display:flex;align-items:center;gap:6px}
 .radio input{width:auto;margin:0}
 .staff,.record{background:#eef2f7;padding:12px;margin:9px 0;border-radius:7px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.del{background:#b00020;color:white}.edit{background:#e87524;color:white}
+.del{background:#b00020;color:white}
+.edit{background:#e87524;color:white}
 .status{font-size:14px;white-space:pre-wrap;margin-top:10px}
 .months{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .months button{background:#17365d;color:white}
+.months button.active{background:#e87524}
 .info{background:#eef2f7;padding:12px;border-radius:7px;margin:10px 0}
+.work-card{background:#eef2f7;padding:14px;border-radius:8px;margin:12px 0}
+.work-card h3{margin-top:0}
+.work-details{white-space:pre-wrap;line-height:1.5;overflow-wrap:anywhere}
 @media(max-width:350px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -54,7 +60,10 @@ label{font-weight:bold;display:block;margin-top:10px}
 
 <div id="appScreen" class="hidden">
 <header class="header">
-<div><h2>PAREL Central</h2><p>Railway Work Management</p></div>
+<div>
+<h2>PAREL Central</h2>
+<p>Railway Work Management</p>
+</div>
 <button class="logout" id="logoutBtn">Logout</button>
 </header>
 
@@ -143,7 +152,6 @@ label{font-weight:bold;display:block;margin-top:10px}
 </div>
 </div>
 
-<!-- WORK ENTRY -->
 <div id="workEntryPage" class="page hidden">
 <button class="back" onclick="showPage('todayPage')">← Back</button>
 <div class="panel">
@@ -162,7 +170,6 @@ label{font-weight:bold;display:block;margin-top:10px}
 </div>
 </div>
 
-<!-- RECORDS -->
 <div id="recordsPage" class="page hidden">
 <button class="back" onclick="showPage('todayPage')">← Back</button>
 <div class="panel">
@@ -173,28 +180,53 @@ label{font-weight:bold;display:block;margin-top:10px}
 </div>
 </div>
 
-<div id="taskPage" class="page hidden"><button class="back" onclick="showPage('homePage')">← Back</button><div class="panel"><h3>Task Allotted by Supervisor</h3><p>Coming soon.</p></div></div>
-<div id="materialPage" class="page hidden"><button class="back" onclick="showPage('homePage')">← Back</button><div class="panel"><h3>Material Required</h3><p>Coming soon.</p></div></div>
-<div id="equipmentPage" class="page hidden"><button class="back" onclick="showPage('homePage')">← Back</button><div class="panel"><h3>Equipment Replaced</h3><p>Coming soon.</p></div></div>
-<div id="attendancePage" class="page hidden"><button class="back" onclick="showPage('homePage')">← Back</button><div class="panel"><h3>Attendance</h3><p>Coming soon.</p></div></div>
+<div id="taskPage" class="page hidden">
+<button class="back" onclick="showPage('homePage')">← Back</button>
+<div class="panel"><h3>Task Allotted by Supervisor</h3><p>Coming soon.</p></div>
+</div>
+
+<div id="materialPage" class="page hidden">
+<button class="back" onclick="showPage('homePage')">← Back</button>
+<div class="panel"><h3>Material Required</h3><p>Coming soon.</p></div>
+</div>
+
+<div id="equipmentPage" class="page hidden">
+<button class="back" onclick="showPage('homePage')">← Back</button>
+<div class="panel"><h3>Equipment Replaced</h3><p>Coming soon.</p></div>
+</div>
+
+<div id="attendancePage" class="page hidden">
+<button class="back" onclick="showPage('homePage')">← Back</button>
+<div class="panel"><h3>Attendance</h3><p>Coming soon.</p></div>
+</div>
 
 <div id="monthlyPage" class="page hidden">
 <button class="back" onclick="showPage('homePage')">← Back</button>
 <div class="panel">
 <h3>Monthly Summary</h3>
-<button class="menu" onclick="showPage('workSummaryPage')">Work Summary</button>
+<button class="menu" onclick="openWorkSummary()">Work Summary</button>
 <button class="menu" onclick="showPage('materialSummaryPage')">Material Replaced Summary</button>
 </div>
 </div>
 
 <div id="workSummaryPage" class="page hidden">
 <button class="back" onclick="showPage('monthlyPage')">← Back</button>
-<div class="panel"><h3>Monthly Work Summary</h3><div class="months" id="monthButtons"></div></div>
+<div class="panel">
+<h3>Monthly Work Summary</h3>
+<label>Select Year</label>
+<select id="summaryYear"></select>
+<h3>Select Month</h3>
+<div class="months" id="monthButtons"></div>
+<div class="info" id="workSummaryInfo">Please select a month.</div>
+<div id="workSummaryList"></div>
 </div>
+</div>
+
 <div id="materialSummaryPage" class="page hidden">
 <button class="back" onclick="showPage('monthlyPage')">← Back</button>
 <div class="panel"><h3>Material Replaced Summary</h3><p>Coming soon.</p></div>
 </div>
+
 </div>
 
 <script type="module">
@@ -322,22 +354,30 @@ function addStaff(){
 }
 window.addStaff=addStaff;
 
-function removeStaff(index){staffMembers.splice(index,1);renderStaff();}
+function removeStaff(index){
+ staffMembers.splice(index,1);
+ renderStaff();
+}
 window.removeStaff=removeStaff;
 
 function renderStaff(){
  const list=$("staffList");
  list.replaceChildren();
- if(!staffMembers.length){list.textContent="No staff added.";return;}
+ if(!staffMembers.length){
+  list.textContent="No staff added.";
+  return;
+ }
  staffMembers.forEach((person,index)=>{
   const item=document.createElement("div");
   item.className="staff";
   const info=document.createElement("span");
   info.textContent=(index+1)+". "+person.name+" — "+person.designation;
   const btn=document.createElement("button");
-  btn.className="del";btn.textContent="Remove";
+  btn.className="del";
+  btn.textContent="Remove";
   btn.addEventListener("click",()=>removeStaff(index));
-  item.append(info,btn);list.appendChild(item);
+  item.append(info,btn);
+  list.appendChild(item);
  });
 }
 
@@ -355,7 +395,10 @@ async function saveStaffDetails(){
  let count=0;
  if(contractor==="Yes"){
   count=Number($("contractorCount").value);
-  if(!Number.isInteger(count)||count<1){alert("Enter valid contractor labour number.");return;}
+  if(!Number.isInteger(count)||count<1){
+   alert("Enter valid contractor labour number.");
+   return;
+  }
  }
  try{
   const id=shiftId(date,shift);
@@ -371,6 +414,7 @@ async function saveStaffDetails(){
 window.saveStaffDetails=saveStaffDetails;
 
 /* WORK ENTRY */
+
 function getSelectedShift(){
  const date=$("staffDate").value||$("shiftDate").value;
  const shift=$("staffShift").value||$("shiftName").value;
@@ -400,7 +444,9 @@ async function loadWorkEntry(){
  try{
   const snap=await getDoc(doc(db,"shiftDetails",shiftId(date,shift)));
   $("workDetails").value=snap.exists()?snap.data().workDetails||"":"";
-  $("workStatus").textContent=snap.exists()&&snap.data().workDetails?"Saved work details loaded.":"No work entry saved yet.";
+  $("workStatus").textContent=
+   snap.exists()&&snap.data().workDetails?
+   "Saved work details loaded.":"No work entry saved yet.";
  }catch(e){$("workStatus").textContent="Error: "+e.message;}
 }
 window.loadWorkEntry=loadWorkEntry;
@@ -409,7 +455,10 @@ async function saveWorkDetails(){
  const {date,shift}=getSelectedShift();
  if(!validShift(date,shift))return;
  const details=$("workDetails").value.trim();
- if(!details){alert("Please enter Work Details.");return;}
+ if(!details){
+  alert("Please enter Work Details.");
+  return;
+ }
  try{
   const id=shiftId(date,shift);
   await setDoc(doc(db,"shiftDetails",id),{
@@ -425,7 +474,11 @@ async function saveWorkDetails(){
 window.saveWorkDetails=saveWorkDetails;
 
 /* VIEW AND EDIT RECORDS */
-function openRecords(){showPage("recordsPage");loadRecords();}
+
+function openRecords(){
+ showPage("recordsPage");
+ loadRecords();
+}
 window.openRecords=openRecords;
 
 async function loadRecords(){
@@ -435,15 +488,26 @@ async function loadRecords(){
   const records=[];
   snap.forEach(item=>records.push({id:item.id,...item.data()}));
   records.sort((a,b)=>(b.workDate||"").localeCompare(a.workDate||""));
-  const list=$("recordsList");list.replaceChildren();
-  if(!records.length){list.textContent="No saved records found.";return;}
+  const list=$("recordsList");
+  list.replaceChildren();
+  if(!records.length){
+   list.textContent="No saved records found.";
+   return;
+  }
   records.forEach(record=>{
-   const item=document.createElement("div");item.className="record";
+   const item=document.createElement("div");
+   item.className="record";
    const info=document.createElement("span");
-   info.textContent=(record.workDate||"No date")+" | "+(record.shift||"No shift")+" | Staff: "+(record.staff?.length||0)+" | Work: "+(record.workDetails?"Saved":"Not entered");
-   const btn=document.createElement("button");btn.className="edit";btn.textContent="Edit";
+   info.textContent=(record.workDate||"No date")+" | "+
+    (record.shift||"No shift")+" | Staff: "+
+    (record.staff?.length||0)+" | Work: "+
+    (record.workDetails?"Saved":"Not entered");
+   const btn=document.createElement("button");
+   btn.className="edit";
+   btn.textContent="Edit";
    btn.addEventListener("click",()=>editRecord(record));
-   item.append(info,btn);list.appendChild(item);
+   item.append(info,btn);
+   list.appendChild(item);
   });
   $("recordsStatus").textContent=records.length+" record(s) found.";
  }catch(e){
@@ -463,23 +527,131 @@ function editRecord(record){
  const contractor=record.contractor||"No";
  document.querySelectorAll('input[name="contractor"]').forEach(r=>r.checked=r.value===contractor);
  $("contractorCount").value=record.contractorCount||"";
- contractorChanged();renderStaff();
+ contractorChanged();
+ renderStaff();
  $("staffStatus").textContent="Record loaded. Edit staff and save.";
  showPage("staffPage");
 }
 window.editRecord=editRecord;
 
-const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
-months.forEach(month=>{
+/* MONTHLY WORK SUMMARY */
+
+const months=[
+ "January","February","March","April","May","June",
+ "July","August","September","October","November","December"
+];
+
+const yearSelect=$("summaryYear");
+const currentYear=new Date().getFullYear();
+
+for(let year=currentYear;year>=currentYear-5;year--){
+ const option=document.createElement("option");
+ option.value=year;
+ option.textContent=year;
+ yearSelect.appendChild(option);
+}
+
+let selectedMonth=null;
+
+months.forEach((month,index)=>{
  const btn=document.createElement("button");
  btn.textContent=month;
- btn.addEventListener("click",()=>alert(month+" work summary will be connected after monthly summary update."));
+ btn.addEventListener("click",()=>{
+  selectedMonth=String(index+1).padStart(2,"0");
+
+  document.querySelectorAll("#monthButtons button")
+   .forEach(b=>b.classList.remove("active"));
+
+  btn.classList.add("active");
+  loadMonthlyWorkSummary();
+ });
  $("monthButtons").appendChild(btn);
 });
+
+function openWorkSummary(){
+ showPage("workSummaryPage");
+ if(selectedMonth)loadMonthlyWorkSummary();
+}
+window.openWorkSummary=openWorkSummary;
+
+yearSelect.addEventListener("change",()=>{
+ if(selectedMonth)loadMonthlyWorkSummary();
+});
+
+async function loadMonthlyWorkSummary(){
+ if(!selectedMonth)return;
+
+ const year=yearSelect.value;
+ const monthName=months[Number(selectedMonth)-1];
+
+ $("workSummaryInfo").textContent=
+  "Loading "+monthName+" "+year+"...";
+
+ $("workSummaryList").replaceChildren();
+
+ try{
+  const snap=await getDocs(collection(db,"shiftDetails"));
+  const records=[];
+
+  snap.forEach(item=>{
+   const data=item.data();
+
+   if(
+    data.workDate &&
+    data.workDate.startsWith(year+"-"+selectedMonth) &&
+    typeof data.workDetails==="string" &&
+    data.workDetails.trim()!==""
+   ){
+    records.push({
+     ...data,
+     id:item.id
+    });
+   }
+  });
+
+  records.sort((a,b)=>
+   (b.workDate||"").localeCompare(a.workDate||"")
+  );
+
+  $("workSummaryInfo").textContent=
+   monthName+" "+year+" | Total Work Entries: "+records.length;
+
+  const list=$("workSummaryList");
+
+  if(records.length===0){
+   list.textContent="No work entries found for this month.";
+   return;
+  }
+
+  records.forEach((record,index)=>{
+   const card=document.createElement("div");
+   card.className="work-card";
+
+   const heading=document.createElement("h3");
+   heading.textContent=
+    (index+1)+". "+record.workDate+" | "+record.shift;
+
+   const details=document.createElement("div");
+   details.className="work-details";
+   details.textContent=record.workDetails;
+
+   card.append(heading,details);
+   list.appendChild(card);
+  });
+
+ }catch(error){
+  $("workSummaryInfo").textContent=
+   "Unable to load summary: "+error.message;
+ }
+}
+window.loadMonthlyWorkSummary=loadMonthlyWorkSummary;
+
+/* DEFAULT DATE */
 
 const today=new Date().toLocaleDateString("en-CA");
 $("shiftDate").value=today;
 $("staffDate").value=today;
+
 </script>
 </body>
 </html>
