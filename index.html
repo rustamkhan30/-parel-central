@@ -50,7 +50,10 @@ button {
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {
+  getAuth,
+  signInWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCWMtEQfk8PKQ3shB914z2b3_kUJ9hC6DQ",
@@ -64,29 +67,26 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
+const ADMIN_EMAIL = "rustamkhan.30@gmail.com";
+
 document.getElementById("loginBtn").addEventListener("click", async () => {
   const id = document.getElementById("loginId").value.trim();
   const password = document.getElementById("password").value;
   const message = document.getElementById("message");
 
-  if (!id || !password) {
-    message.textContent = "Enter Login ID and Password";
-    return;
-  }
-
-  const email = id.toLowerCase() === "admin"
-    ? "YOUR_ADMIN_EMAIL"
-    : id.toLowerCase() === "staff"
-    ? "staff@parel-central.app"
-    : "";
-
-  if (!email) {
+  if (id.toLowerCase() !== "parel") {
     message.textContent = "Invalid Login ID";
     return;
   }
 
+  if (!password) {
+    message.textContent = "Enter Password";
+    return;
+  }
+
   try {
-    await signInWithEmailAndPassword(auth, email, password);
+    await signInWithEmailAndPassword(auth, ADMIN_EMAIL, password);
+    message.style.color = "green";
     message.textContent = "Login successful";
   } catch (error) {
     message.textContent = "Login failed. Check credentials.";
@@ -95,3 +95,4 @@ document.getElementById("loginBtn").addEventListener("click", async () => {
 </script>
 </body>
 </html>
+
