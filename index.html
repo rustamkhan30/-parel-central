@@ -55,6 +55,9 @@ label{font-weight:bold;display:block;margin-top:10px}
 .date-group{background:#fff;border:1px solid #d7dfeb;border-radius:8px;padding:10px;margin:12px 0}
 .group-content{padding:4px 8px}
 .summary-date-btn{width:100%;text-align:left;background:#17365d;color:white;margin:0;padding:14px;font-weight:bold}
+.material-item{border:1px solid #d7dfeb;padding:12px;border-radius:8px;margin:12px 0;background:#eef2f7}
+.material-item h4{margin:0 0 8px}
+.remove-material{background:#b00020;color:white;width:100%;margin-top:5px}
 @media(max-width:350px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -80,7 +83,7 @@ label{font-weight:bold;display:block;margin-top:10px}
 <div class="grid">
 <button class="card" onclick="openTodayPage()"><span>📝</span><b>Today Work</b></button>
 <button class="card" onclick="openSupervisorPage()"><span>📋</span><b>Task Allotted by Supervisor</b></button>
-<button class="card" onclick="showPage('materialPage')"><span>📦</span><b>Material Required</b></button>
+<button class="card" onclick="openMaterialPage()"><span>📦</span><b>Material Required</b></button>
 <button class="card" onclick="openEquipmentPage()"><span>🔧</span><b>Equipment Replaced</b></button>
 <button class="card" onclick="showPage('attendancePage')"><span>👥</span><b>Attendance</b></button>
 <button class="card" onclick="showPage('monthlyPage')"><span>📊</span><b>Monthly Summary</b></button>
@@ -176,10 +179,48 @@ label{font-weight:bold;display:block;margin-top:10px}
 <div class="panel"><h3>Previous Assigned Tasks</h3><div id="previousTasksList">Loading tasks...</div></div>
 </div>
 
+<!-- MATERIAL REQUIRED MODULE -->
 <div id="materialPage" class="page hidden">
 <button class="back" onclick="showPage('homePage')">← Back</button>
-<div class="panel"><h3>Material Required</h3><p>Coming soon.</p></div>
+<div class="panel">
+<h3>Material Required</h3>
+
+<div class="entry-section">
+<h3>Material Demand Details</h3>
+<label>Demand Date</label>
+<input type="date" id="demandDate">
+
+<label>Shift</label>
+<select id="demandShift">
+<option value="">Select Shift</option>
+<option>Morning</option><option>Evening</option><option>Night</option>
+</select>
+
+<label>Employee Name</label>
+<input id="demandEmployee" placeholder="Enter Employee Name">
+
+<h3 class="section-title">Material Details</h3>
+<div id="materialItems"></div>
+<button type="button" class="secondary" onclick="addMaterialItem()">+ ADD MATERIAL</button>
+
+<label>Purpose / Work Details</label>
+<textarea id="demandPurpose" placeholder="Enter purpose or work details"></textarea>
+
+<label>Remarks</label>
+<textarea id="demandRemarks" placeholder="Enter remarks"></textarea>
+
+<button class="save-all" id="saveMaterialBtn" onclick="saveMaterialDemand()">SAVE MATERIAL DEMAND</button>
+<p id="materialStatus" class="status"></p>
 </div>
+
+<div class="panel">
+<h3>Material Demand Summary</h3>
+<button class="secondary" onclick="loadMaterialRecords()">REFRESH MATERIAL RECORDS</button>
+<div id="materialRecords">Loading records...</div>
+</div>
+</div>
+</div>
+
 <div id="attendancePage" class="page hidden">
 <button class="back" onclick="showPage('homePage')">← Back</button>
 <div class="panel"><h3>Attendance</h3><p>Coming soon.</p></div>
@@ -212,6 +253,7 @@ label{font-weight:bold;display:block;margin-top:10px}
 <h3>Monthly Summary</h3>
 <button class="menu" onclick="openWorkSummary()">Work Summary</button>
 <button class="menu" onclick="openEquipmentSummary()">Equipment Replaced Summary</button>
+<button class="menu" onclick="openMaterialSummary()">Material Demand Summary</button>
 </div>
 </div>
 
@@ -226,7 +268,7 @@ label{font-weight:bold;display:block;margin-top:10px}
 </div>
 </div>
 
-<div id="materialSummaryPage" class="page hidden">
+<div id="equipmentSummaryPage" class="page hidden">
 <button class="back" onclick="showPage('monthlyPage')">← Back</button>
 <div class="panel">
 <h3>Equipment Replaced Summary</h3>
@@ -234,6 +276,17 @@ label{font-weight:bold;display:block;margin-top:10px}
 <h3>Select Month</h3><div class="months" id="equipmentMonthButtons"></div>
 <div class="info" id="equipmentSummaryInfo">Please select a month.</div>
 <div id="equipmentSummaryList"></div>
+</div>
+</div>
+
+<div id="materialSummaryPage" class="page hidden">
+<button class="back" onclick="showPage('monthlyPage')">← Back</button>
+<div class="panel">
+<h3>Monthly Material Demand Summary</h3>
+<label>Select Year</label><select id="materialSummaryYear"></select>
+<h3>Select Month</h3><div class="months" id="materialMonthButtons"></div>
+<div class="info" id="materialSummaryInfo">Please select a month.</div>
+<div id="materialSummaryList"></div>
 </div>
 </div>
 </div>
@@ -258,6 +311,7 @@ const db=getFirestore(app);
 let staffMembers=[];
 let currentRecordId=null;
 let loadingTodayRecord=false;
+let materialItemCount=0;
 const $=id=>document.getElementById(id);
 const shiftId=(date,shift)=>date+"_"+shift;
 
@@ -537,95 +591,213 @@ if(!selectedMonth)return;
 const year=yearSelect.value,monthName=months[Number(selectedMonth)-1];
 $("workSummaryInfo").textContent="Loading "+monthName+" "+year+"...";
 $("workSummaryList").replaceChildren();
-
 try{
 const snap=await getDocs(collection(db,"shiftDetails")),records=[];
 snap.forEach(item=>{
 const d=item.data();
-if(d.workDate?.startsWith(year+"-"+selectedMonth)&&typeof d.workDetails==="string"&&d.workDetails.trim()){
-records.push({...d,id:item.id});
-}
+if(d.workDate?.startsWith(year+"-"+selectedMonth)&&typeof d.workDetails==="string"&&d.workDetails.trim())records.push({...d,id:item.id});
 });
-
 records.sort((a,b)=>(b.workDate||"").localeCompare(a.workDate||"")||(a.shift||"").localeCompare(b.shift||""));
-
 $("workSummaryInfo").textContent=monthName+" "+year+" | Total Work Entries: "+records.length;
 const list=$("workSummaryList");
-
-if(!records.length){
-list.textContent="No work entries found for this month.";
-return;
-}
-
+if(!records.length){list.textContent="No work entries found for this month.";return;}
 const grouped={};
-records.forEach(r=>{
-if(!grouped[r.workDate])grouped[r.workDate]=[];
-grouped[r.workDate].push(r);
-});
-
+records.forEach(r=>{if(!grouped[r.workDate])grouped[r.workDate]=[];grouped[r.workDate].push(r);});
 Object.keys(grouped).sort((a,b)=>b.localeCompare(a)).forEach(date=>{
-const group=document.createElement("div");
-group.className="date-group";
-
-const content=document.createElement("div");
-content.className="group-content hidden";
-
-const heading=document.createElement("button");
-heading.className="summary-date-btn";
-
-function updateHeading(){
-heading.textContent="📅 "+date+" | Total Work Entries: "+grouped[date].length+(content.classList.contains("hidden")?" ▼":" ▲");
-}
-
+const group=document.createElement("div");group.className="date-group";
+const content=document.createElement("div");content.className="group-content hidden";
+const heading=document.createElement("button");heading.className="summary-date-btn";
+function updateHeading(){heading.textContent="📅 "+date+" | Total Work Entries: "+grouped[date].length+(content.classList.contains("hidden")?" ▼":" ▲");}
 updateHeading();
-
-heading.addEventListener("click",()=>{
-content.classList.toggle("hidden");
-updateHeading();
-});
-
+heading.addEventListener("click",()=>{content.classList.toggle("hidden");updateHeading();});
 grouped[date].forEach(record=>{
-const box=document.createElement("div");
-box.className="info";
-
-const sh=document.createElement("h3");
-sh.textContent=record.shift+" Shift";
-
-const staffH=document.createElement("h4");
-staffH.textContent="Staff Details:";
-
-const staff=document.createElement("div");
-staff.className="work-details";
-staff.textContent=Array.isArray(record.staff)&&record.staff.length
-?record.staff.map((p,i)=>(i+1)+". "+(p.name||"")+" - "+(p.designation||"")).join("\n")
-:"No staff details available.";
-
-const contractor=document.createElement("div");
-contractor.className="work-details";
-contractor.textContent=record.contractor==="Yes"
-?"Contractor Labour: Yes\nNumber of Labour: "+(record.contractorCount||0)
-:"Contractor Labour: No";
-
-const workH=document.createElement("h4");
-workH.textContent="Work Details:";
-
-const details=document.createElement("div");
-details.className="work-details";
-details.textContent=record.workDetails;
-
-box.append(sh,staffH,staff,contractor,workH,details);
-content.appendChild(box);
+const box=document.createElement("div");box.className="info";
+const sh=document.createElement("h3");sh.textContent=record.shift+" Shift";
+const staffH=document.createElement("h4");staffH.textContent="Staff Details:";
+const staff=document.createElement("div");staff.className="work-details";
+staff.textContent=Array.isArray(record.staff)&&record.staff.length?record.staff.map((p,i)=>(i+1)+". "+(p.name||"")+" - "+(p.designation||"")).join("\n"):"No staff details available.";
+const contractor=document.createElement("div");contractor.className="work-details";
+contractor.textContent=record.contractor==="Yes"?"Contractor Labour: Yes\nNumber of Labour: "+(record.contractorCount||0):"Contractor Labour: No";
+const workH=document.createElement("h4");workH.textContent="Work Details:";
+const details=document.createElement("div");details.className="work-details";details.textContent=record.workDetails;
+box.append(sh,staffH,staff,contractor,workH,details);content.appendChild(box);
 });
-
-group.append(heading,content);
-list.appendChild(group);
+group.append(heading,content);list.appendChild(group);
 });
-
-}catch(e){
-$("workSummaryInfo").textContent="Unable to load summary: "+e.message;
-}
+}catch(e){$("workSummaryInfo").textContent="Unable to load summary: "+e.message;}
 }
 window.loadMonthlyWorkSummary=loadMonthlyWorkSummary;
+
+/* MATERIAL REQUIRED MODULE */
+function addMaterialItem(data={}){
+materialItemCount++;
+const index=materialItemCount;
+const box=document.createElement("div");
+box.className="material-item";
+box.id="materialItem_"+index;
+
+const title=document.createElement("h4");
+title.textContent="Material "+document.querySelectorAll("#materialItems .material-item").length;
+
+const nameLabel=document.createElement("label");
+nameLabel.textContent="Material Name";
+const name=document.createElement("input");
+name.placeholder="Enter Material Name";
+name.className="mat-name";
+name.value=data.name||"";
+
+const qtyLabel=document.createElement("label");
+qtyLabel.textContent="Quantity";
+const qty=document.createElement("input");
+qty.type="number";qty.min="0.01";qty.step="any";
+qty.placeholder="Enter Quantity";
+qty.className="mat-quantity";
+qty.value=data.quantity??"";
+
+const unitLabel=document.createElement("label");
+unitLabel.textContent="Unit";
+const unit=document.createElement("select");
+unit.className="mat-unit";
+[
+["","Select Unit"],["Nos","Nos"],["Meter","Meter"],["Kg","Kg"],["Litre","Litre"],["Set","Set"],["Roll","Roll"],["Box","Box"],["Packet","Packet"],["Other","Other"]
+].forEach(([value,text])=>{
+const option=document.createElement("option");option.value=value;option.textContent=text;unit.appendChild(option);
+});
+unit.value=data.unit||"";
+
+const remove=document.createElement("button");
+remove.type="button";remove.className="remove-material";remove.textContent="REMOVE MATERIAL";
+remove.addEventListener("click",()=>{box.remove();renumberMaterialItems();});
+
+box.append(title,nameLabel,name,qtyLabel,qty,unitLabel,unit,remove);
+$("materialItems").appendChild(box);
+renumberMaterialItems();
+}
+window.addMaterialItem=addMaterialItem;
+
+function renumberMaterialItems(){
+document.querySelectorAll("#materialItems .material-item").forEach((box,index)=>{
+box.querySelector("h4").textContent="Material "+(index+1);
+});
+}
+
+function resetMaterialForm(){
+$("demandDate").value=today;
+$("demandShift").value="";
+$("demandEmployee").value="";
+$("demandPurpose").value="";
+$("demandRemarks").value="";
+$("materialItems").replaceChildren();
+materialItemCount=0;
+addMaterialItem();
+}
+
+function openMaterialPage(){
+showPage("materialPage");
+resetMaterialForm();
+$("materialStatus").textContent="";
+loadMaterialRecords();
+}
+window.openMaterialPage=openMaterialPage;
+
+async function saveMaterialDemand(){
+const demandDate=$("demandDate").value;
+const shift=$("demandShift").value;
+const employeeName=$("demandEmployee").value.trim();
+const purpose=$("demandPurpose").value.trim();
+const remarks=$("demandRemarks").value.trim();
+const materialBoxes=[...document.querySelectorAll("#materialItems .material-item")];
+
+if(!demandDate){alert("Please select Demand Date.");$("demandDate").focus();return;}
+if(!shift){alert("Please select Shift.");$("demandShift").focus();return;}
+if(!employeeName){alert("Please enter Employee Name.");$("demandEmployee").focus();return;}
+if(!materialBoxes.length){alert("Please add at least one Material.");return;}
+
+const materials=[];
+for(let i=0;i<materialBoxes.length;i++){
+const box=materialBoxes[i];
+const name=box.querySelector(".mat-name").value.trim();
+const quantity=Number(box.querySelector(".mat-quantity").value);
+const unit=box.querySelector(".mat-unit").value;
+if(!name){alert("Please enter Material Name for Material "+(i+1));box.querySelector(".mat-name").focus();return;}
+if(!Number.isFinite(quantity)||quantity<=0){alert("Please enter valid Quantity for Material "+(i+1));box.querySelector(".mat-quantity").focus();return;}
+if(!unit){alert("Please select Unit for Material "+(i+1));box.querySelector(".mat-unit").focus();return;}
+materials.push({name,quantity,unit});
+}
+
+const btn=$("saveMaterialBtn");
+btn.disabled=true;btn.textContent="SAVING...";
+try{
+await setDoc(doc(collection(db,"materialDemands")),{
+demandDate,shift,employeeName,materials,purpose,remarks,createdAt:serverTimestamp()
+});
+$("materialStatus").textContent="Material Demand saved successfully.";
+alert("Material Demand saved successfully.");
+resetMaterialForm();
+await loadMaterialRecords();
+}catch(e){
+$("materialStatus").textContent="Error saving Material Demand: "+e.message;
+alert("Unable to save Material Demand: "+e.message);
+}finally{
+btn.disabled=false;btn.textContent="SAVE MATERIAL DEMAND";
+}
+}
+window.saveMaterialDemand=saveMaterialDemand;
+
+function materialRecordText(record){
+let text="Shift: "+(record.shift||"")+"\nEmployee Name: "+(record.employeeName||"");
+text+="\n\nMaterial Details:";
+(record.materials||[]).forEach((m,index)=>{
+text+="\n"+(index+1)+". "+(m.name||"")+" | Quantity: "+(m.quantity??"")+" "+(m.unit||"");
+});
+text+="\n\nPurpose / Work Details: "+(record.purpose||"");
+text+="\n\nRemarks: "+(record.remarks||"");
+return text;
+}
+
+/* MATERIAL DEMAND SUMMARY - DATE WISE EXPAND COLLAPSE */
+async function loadMaterialRecords(){
+const list=$("materialRecords");
+list.textContent="Loading Material Demands...";
+try{
+const snap=await getDocs(collection(db,"materialDemands"));
+const records=[];
+snap.forEach(item=>records.push({id:item.id,...item.data()}));
+records.sort((a,b)=>(b.demandDate||"").localeCompare(a.demandDate||""));
+list.replaceChildren();
+if(!records.length){list.textContent="No Material Demands found.";return;}
+const grouped={};
+records.forEach(r=>{
+const date=r.demandDate||"No Date";
+if(!grouped[date])grouped[date]=[];
+grouped[date].push(r);
+});
+Object.keys(grouped).sort((a,b)=>b.localeCompare(a)).forEach(date=>{
+const group=document.createElement("div");group.className="date-group";
+const content=document.createElement("div");content.className="group-content hidden";
+const heading=document.createElement("button");heading.className="summary-date-btn";
+function updateHeading(){
+heading.textContent="📅 "+date+" | Total Demands: "+grouped[date].length+(content.classList.contains("hidden")?" ▼":" ▲");
+}
+updateHeading();
+heading.addEventListener("click",()=>{
+content.classList.toggle("hidden");updateHeading();
+});
+grouped[date].forEach((record,index)=>{
+const box=document.createElement("div");box.className="info";
+const title=document.createElement("h3");
+title.textContent="Demand "+(index+1)+" | "+(record.shift||"");
+const details=document.createElement("div");
+details.className="work-details";
+details.textContent=materialRecordText(record);
+box.append(title,details);
+content.appendChild(box);
+});
+group.append(heading,content);list.appendChild(group);
+});
+}catch(e){list.textContent="Unable to load Material Demands: "+e.message;}
+}
+window.loadMaterialRecords=loadMaterialRecords;
 
 /* EQUIPMENT ENTRY */
 function openEquipmentPage(){
@@ -643,11 +815,9 @@ window.openEquipmentPage=openEquipmentPage;
 function equipmentInput(label,id,placeholder="Enter "+label){
 return `<label>${label}</label><input id="${id}" placeholder="${placeholder}">`;
 }
-
 function equipmentDetailsGroup(title,prefix){
 return `<h3 class="section-title">${title}</h3>${equipmentInput("Serial Number",prefix+"Serial")}${equipmentInput("MFD",prefix+"MFD")}${equipmentInput("Make",prefix+"Make")}`;
 }
-
 function renderEquipmentFields(){
 const category=$("eqCategory").value,box=$("equipmentFields");
 box.innerHTML="";
@@ -676,71 +846,48 @@ window.renderPointItemFields=renderPointItemFields;
 
 async function saveEquipmentReplacement(){
 const date=$("eqDate").value,shift=$("eqShift").value,employee=$("eqEmployee").value.trim(),category=$("eqCategory").value;
-if(!date||!shift||!employee||!category){
-alert("Please fill Date, Shift, Employee Name and Equipment.");
-return;
-}
+if(!date||!shift||!employee||!category){alert("Please fill Date, Shift, Employee Name and Equipment.");return;}
 const data={replacementDate:date,shift,employeeName:employee,category};
 function val(id){return $(id)?.value.trim()||"";}
-
 if(category==="Charger"||category==="Battery"){
 data.old={serial:val("oldSerial"),mfd:val("oldMFD"),make:val("oldMake")};
 data.new={serial:val("newSerial"),mfd:val("newMFD"),make:val("newMake")};
 }else if(category==="LED"){
-data.ledType=val("ledType");
-data.signalName=val("signalName");
+data.ledType=val("ledType");data.signalName=val("signalName");
 data.old={serial:val("oldSerial"),mfd:val("oldMFD"),make:val("oldMake")};
 data.new={serial:val("newSerial"),mfd:val("newMFD"),make:val("newMake")};
 }else if(category==="DAC Sensor"){
-data.dacType=val("dacType");
-data.oldSerial=val("oldSerial");
-data.newSerial=val("newSerial");
+data.dacType=val("dacType");data.oldSerial=val("oldSerial");data.newSerial=val("newSerial");
 }else if(category==="Points"){
-data.pointName=val("pointName");
-data.pointItem=val("pointItem");
-data.pointRemarks=val("pointRemarks");
-if(!data.pointName||!data.pointItem){
-alert("Enter Point Name and select Items.");
-return;
-}
-if(data.pointItem==="Rodding"){
-data.roddingType=val("roddingType");
-if(!data.roddingType){alert("Please select Rodding Type.");return;}
-}
+data.pointName=val("pointName");data.pointItem=val("pointItem");data.pointRemarks=val("pointRemarks");
+if(!data.pointName||!data.pointItem){alert("Enter Point Name and select Items.");return;}
+if(data.pointItem==="Rodding"){data.roddingType=val("roddingType");if(!data.roddingType){alert("Please select Rodding Type.");return;}}
 if(data.pointItem==="Motor"){
 data.oldMotor={mfd:val("pointOldMFD"),srNo:val("pointOldSRNo"),company:val("pointOldCompany")};
 data.newMotor={mfd:val("pointNewMFD"),srNo:val("pointNewSRNo"),company:val("pointNewCompany")};
 }
 }
-
 try{
 await setDoc(doc(collection(db,"equipmentReplaced")),{...data,createdAt:serverTimestamp()});
 $("equipmentStatus").textContent="Equipment replacement saved successfully.";
-$("eqCategory").value="";
-$("equipmentFields").innerHTML="";
+$("eqCategory").value="";$("equipmentFields").innerHTML="";
 await loadEquipmentRecords();
-}catch(e){
-$("equipmentStatus").textContent="Error: "+e.message;
-}
+}catch(e){$("equipmentStatus").textContent="Error: "+e.message;}
 }
 window.saveEquipmentReplacement=saveEquipmentReplacement;
 
 function equipmentRecordText(r){
 let text="Shift: "+(r.shift||"")+"\nEmployee: "+(r.employeeName||"");
-
 if(r.category==="Charger"||r.category==="Battery"||r.category==="LED"){
 if(r.category==="LED")text+="\nLED Type: "+(r.ledType||"")+"\nSignal Name: "+(r.signalName||"");
 text+="\nOld Serial: "+(r.old?.serial||"")+"\nOld MFD: "+(r.old?.mfd||"")+"\nOld Make: "+(r.old?.make||"")+"\nNew Serial: "+(r.new?.serial||"")+"\nNew MFD: "+(r.new?.mfd||"")+"\nNew Make: "+(r.new?.make||"");
 }
-if(r.category==="DAC Sensor")
-text+="\nDAC Type: "+(r.dacType||"")+"\nOld Serial: "+(r.oldSerial||"")+"\nNew Serial: "+(r.newSerial||"");
-
+if(r.category==="DAC Sensor")text+="\nDAC Type: "+(r.dacType||"")+"\nOld Serial: "+(r.oldSerial||"")+"\nNew Serial: "+(r.newSerial||"");
 if(r.category==="Points"){
 const item=r.pointItem||"Rodding";
 text+="\nName of Point: "+(r.pointName||"")+"\nItem: "+item;
 if(item==="Rodding")text+="\nRodding Type: "+(r.roddingType||r.rodding||"");
-if(item==="Motor")
-text+="\nOld Motor MFD: "+(r.oldMotor?.mfd||"")+"\nOld Motor SR No.: "+(r.oldMotor?.srNo||"")+"\nOld Motor Company: "+(r.oldMotor?.company||"")+"\nNew Motor MFD: "+(r.newMotor?.mfd||"")+"\nNew Motor SR No.: "+(r.newMotor?.srNo||"")+"\nNew Motor Company: "+(r.newMotor?.company||"");
+if(item==="Motor")text+="\nOld Motor MFD: "+(r.oldMotor?.mfd||"")+"\nOld Motor SR No.: "+(r.oldMotor?.srNo||"")+"\nOld Motor Company: "+(r.oldMotor?.company||"")+"\nNew Motor MFD: "+(r.newMotor?.mfd||"")+"\nNew Motor SR No.: "+(r.newMotor?.srNo||"")+"\nNew Motor Company: "+(r.newMotor?.company||"");
 text+="\nRemarks: "+(r.pointRemarks||"");
 }
 return text;
@@ -748,196 +895,186 @@ return text;
 
 /* SAVED EQUIPMENT RECORDS - DATE GROUPING */
 async function loadEquipmentRecords(){
-const list=$("equipmentRecords");
-list.textContent="Loading records...";
+const list=$("equipmentRecords");list.textContent="Loading records...";
 try{
 const snap=await getDocs(collection(db,"equipmentReplaced"));
-const records=[];
-snap.forEach(item=>records.push({id:item.id,...item.data()}));
+const records=[];snap.forEach(item=>records.push({id:item.id,...item.data()}));
 records.sort((a,b)=>(b.replacementDate||"").localeCompare(a.replacementDate||"")||(a.category||"").localeCompare(b.category||""));
 list.replaceChildren();
-
-if(!records.length){
-list.textContent="No equipment records found.";
-return;
-}
-
+if(!records.length){list.textContent="No equipment records found.";return;}
 const grouped={};
-records.forEach(r=>{
-const date=r.replacementDate||"No Date";
-if(!grouped[date])grouped[date]=[];
-grouped[date].push(r);
-});
-
+records.forEach(r=>{const date=r.replacementDate||"No Date";if(!grouped[date])grouped[date]=[];grouped[date].push(r);});
 Object.keys(grouped).sort((a,b)=>b.localeCompare(a)).forEach(date=>{
-const group=document.createElement("div");
-group.className="date-group";
-const content=document.createElement("div");
-content.className="group-content hidden";
-const heading=document.createElement("button");
-heading.className="menu";
-
-function updateHeading(){
-heading.textContent="📅 "+date+" | Total Equipment: "+grouped[date].length+(content.classList.contains("hidden")?" ▼":" ▲");
-}
-updateHeading();
-
-heading.addEventListener("click",()=>{
-content.classList.toggle("hidden");
-updateHeading();
-});
-
+const group=document.createElement("div");group.className="date-group";
+const content=document.createElement("div");content.className="group-content hidden";
+const heading=document.createElement("button");heading.className="menu";
+function updateHeading(){heading.textContent="📅 "+date+" | Total Equipment: "+grouped[date].length+(content.classList.contains("hidden")?" ▼":" ▲");}
+updateHeading();heading.addEventListener("click",()=>{content.classList.toggle("hidden");updateHeading();});
 grouped[date].forEach((record,index)=>{
-const card=document.createElement("div");
-card.className="info";
-const title=document.createElement("h3");
-title.textContent=(index+1)+". "+record.category+" | "+(record.shift||"");
-const details=document.createElement("div");
-details.className="work-details";
-details.textContent=equipmentRecordText(record);
-card.append(title,details);
-content.appendChild(card);
+const card=document.createElement("div");card.className="info";
+const title=document.createElement("h3");title.textContent=(index+1)+". "+record.category+" | "+(record.shift||"");
+const details=document.createElement("div");details.className="work-details";details.textContent=equipmentRecordText(record);
+card.append(title,details);content.appendChild(card);
 });
-
-group.append(heading,content);
-list.appendChild(group);
+group.append(heading,content);list.appendChild(group);
 });
-}catch(e){
-list.textContent="Unable to load records: "+e.message;
-}
+}catch(e){list.textContent="Unable to load records: "+e.message;}
 }
 window.loadEquipmentRecords=loadEquipmentRecords;
 
 /* EQUIPMENT MONTHLY SUMMARY */
 const eqYear=$("equipmentSummaryYear"),eqCurrentYear=new Date().getFullYear();
-for(let y=eqCurrentYear;y>=eqCurrentYear-5;y--){
-const o=document.createElement("option");
-o.value=y;o.textContent=y;
-eqYear.appendChild(o);
-}
-
+for(let y=eqCurrentYear;y>=eqCurrentYear-5;y--){const o=document.createElement("option");o.value=y;o.textContent=y;eqYear.appendChild(o);}
 let equipmentSelectedMonth=null;
-
 months.forEach((month,index)=>{
-const btn=document.createElement("button");
-btn.textContent=month;
+const btn=document.createElement("button");btn.textContent=month;
 btn.addEventListener("click",()=>{
 equipmentSelectedMonth=String(index+1).padStart(2,"0");
 document.querySelectorAll("#equipmentMonthButtons button").forEach(b=>b.classList.remove("active"));
-btn.classList.add("active");
-loadEquipmentSummary();
+btn.classList.add("active");loadEquipmentSummary();
 });
 $("equipmentMonthButtons").appendChild(btn);
 });
-
 function openEquipmentSummary(){
-showPage("materialSummaryPage");
+showPage("equipmentSummaryPage");
 if(equipmentSelectedMonth)loadEquipmentSummary();
 }
 window.openEquipmentSummary=openEquipmentSummary;
 eqYear.addEventListener("change",()=>{if(equipmentSelectedMonth)loadEquipmentSummary();});
 
-/* EQUIPMENT SUMMARY - DATE WISE EXPAND COLLAPSE */
 async function loadEquipmentSummary(){
 if(!equipmentSelectedMonth)return;
-
 const year=eqYear.value,monthName=months[Number(equipmentSelectedMonth)-1];
 $("equipmentSummaryInfo").textContent="Loading "+monthName+" "+year+"...";
 $("equipmentSummaryList").replaceChildren();
-
 try{
-const snap=await getDocs(collection(db,"equipmentReplaced"));
-const records=[];
-
-snap.forEach(item=>{
-const r=item.data();
-if(r.replacementDate?.startsWith(year+"-"+equipmentSelectedMonth)){
-records.push({id:item.id,...r});
-}
-});
-
+const snap=await getDocs(collection(db,"equipmentReplaced")),records=[];
+snap.forEach(item=>{const r=item.data();if(r.replacementDate?.startsWith(year+"-"+equipmentSelectedMonth))records.push({id:item.id,...r});});
 records.sort((a,b)=>(a.replacementDate||"").localeCompare(b.replacementDate||"")||(a.shift||"").localeCompare(b.shift||""));
-
 const counts={Charger:0,Battery:0,LED:0,"DAC Sensor":0,Points:0};
 const pointCounts={Rodding:0,Trolley:0,"Wiring Tree":0,Clutch:0,Motor:0};
-
-records.forEach(r=>{
-if(counts[r.category]!==undefined)counts[r.category]++;
-if(r.category==="Points"&&pointCounts[r.pointItem]!==undefined)pointCounts[r.pointItem]++;
-});
-
-$("equipmentSummaryInfo").textContent=
-monthName+" "+year+
-"\nTotal Equipment Replacements: "+records.length+
-"\nCharger: "+counts.Charger+" | Battery: "+counts.Battery+
-"\nLED: "+counts.LED+" | DAC Sensor: "+counts["DAC Sensor"]+
-"\nTotal Points: "+counts.Points+
-"\nRodding: "+pointCounts.Rodding+" | Trolley: "+pointCounts.Trolley+
-"\nWiring Tree: "+pointCounts["Wiring Tree"]+" | Clutch: "+pointCounts.Clutch+" | Motor: "+pointCounts.Motor;
-
+records.forEach(r=>{if(counts[r.category]!==undefined)counts[r.category]++;if(r.category==="Points"&&pointCounts[r.pointItem]!==undefined)pointCounts[r.pointItem]++;});
+$("equipmentSummaryInfo").textContent=monthName+" "+year+"\nTotal Equipment Replacements: "+records.length+"\nCharger: "+counts.Charger+" | Battery: "+counts.Battery+"\nLED: "+counts.LED+" | DAC Sensor: "+counts["DAC Sensor"]+"\nTotal Points: "+counts.Points+"\nRodding: "+pointCounts.Rodding+" | Trolley: "+pointCounts.Trolley+"\nWiring Tree: "+pointCounts["Wiring Tree"]+" | Clutch: "+pointCounts.Clutch+" | Motor: "+pointCounts.Motor;
 const list=$("equipmentSummaryList");
-
-if(!records.length){
-list.textContent="No equipment replacements found for this month.";
-return;
-}
-
+if(!records.length){list.textContent="No equipment replacements found for this month.";return;}
 const grouped={};
-records.forEach(r=>{
-if(!grouped[r.replacementDate])grouped[r.replacementDate]=[];
-grouped[r.replacementDate].push(r);
-});
-
+records.forEach(r=>{if(!grouped[r.replacementDate])grouped[r.replacementDate]=[];grouped[r.replacementDate].push(r);});
 Object.keys(grouped).sort((a,b)=>b.localeCompare(a)).forEach(date=>{
-const group=document.createElement("div");
-group.className="date-group";
-
-const content=document.createElement("div");
-content.className="group-content hidden";
-
-const heading=document.createElement("button");
-heading.className="summary-date-btn";
-
-function updateHeading(){
-heading.textContent="📅 "+date+" | Total Equipment: "+grouped[date].length+(content.classList.contains("hidden")?" ▼":" ▲");
-}
-updateHeading();
-
-heading.addEventListener("click",()=>{
-content.classList.toggle("hidden");
-updateHeading();
-});
-
+const group=document.createElement("div");group.className="date-group";
+const content=document.createElement("div");content.className="group-content hidden";
+const heading=document.createElement("button");heading.className="summary-date-btn";
+function updateHeading(){heading.textContent="📅 "+date+" | Total Equipment: "+grouped[date].length+(content.classList.contains("hidden")?" ▼":" ▲");}
+updateHeading();heading.addEventListener("click",()=>{content.classList.toggle("hidden");updateHeading();});
 grouped[date].forEach((r,index)=>{
-const box=document.createElement("div");
-box.className="info";
-
-const title=document.createElement("h3");
-title.textContent=(index+1)+". "+r.category+" | "+(r.shift||"");
-
-const details=document.createElement("div");
-details.className="work-details";
-details.textContent=equipmentRecordText(r);
-
-box.append(title,details);
-content.appendChild(box);
+const box=document.createElement("div");box.className="info";
+const title=document.createElement("h3");title.textContent=(index+1)+". "+r.category+" | "+(r.shift||"");
+const details=document.createElement("div");details.className="work-details";details.textContent=equipmentRecordText(r);
+box.append(title,details);content.appendChild(box);
 });
-
-group.append(heading,content);
-list.appendChild(group);
+group.append(heading,content);list.appendChild(group);
 });
-
-}catch(e){
-$("equipmentSummaryInfo").textContent="Unable to load summary: "+e.message;
-}
+}catch(e){$("equipmentSummaryInfo").textContent="Unable to load summary: "+e.message;}
 }
 window.loadEquipmentSummary=loadEquipmentSummary;
+
+/* MATERIAL MONTHLY SUMMARY */
+const materialYear=$("materialSummaryYear");
+const materialCurrentYear=new Date().getFullYear();
+for(let y=materialCurrentYear;y>=materialCurrentYear-5;y--){
+const option=document.createElement("option");option.value=y;option.textContent=y;materialYear.appendChild(option);
+}
+let materialSelectedMonth=null;
+months.forEach((month,index)=>{
+const btn=document.createElement("button");btn.textContent=month;
+btn.addEventListener("click",()=>{
+materialSelectedMonth=String(index+1).padStart(2,"0");
+document.querySelectorAll("#materialMonthButtons button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");loadMaterialMonthlySummary();
+});
+$("materialMonthButtons").appendChild(btn);
+});
+function openMaterialSummary(){
+showPage("materialSummaryPage");
+if(materialSelectedMonth)loadMaterialMonthlySummary();
+}
+window.openMaterialSummary=openMaterialSummary;
+materialYear.addEventListener("change",()=>{if(materialSelectedMonth)loadMaterialMonthlySummary();});
+
+async function loadMaterialMonthlySummary(){
+if(!materialSelectedMonth)return;
+const year=materialYear.value;
+const monthName=months[Number(materialSelectedMonth)-1];
+$("materialSummaryInfo").textContent="Loading "+monthName+" "+year+"...";
+$("materialSummaryList").replaceChildren();
+try{
+const snap=await getDocs(collection(db,"materialDemands"));
+const records=[];
+snap.forEach(item=>{
+const r=item.data();
+if(r.demandDate?.startsWith(year+"-"+materialSelectedMonth))records.push({id:item.id,...r});
+});
+records.sort((a,b)=>(b.demandDate||"").localeCompare(a.demandDate||""));
+const totals={};
+let totalDemandEntries=records.length;
+let totalMaterialLines=0;
+records.forEach(record=>{
+(record.materials||[]).forEach(m=>{
+const name=(m.name||"").trim();
+const unit=m.unit||"";
+if(!name)return;
+const key=name.toLowerCase()+"|"+unit;
+if(!totals[key])totals[key]={name,unit,quantity:0,count:0};
+totals[key].quantity+=Number(m.quantity)||0;
+totals[key].count++;
+totalMaterialLines++;
+});
+});
+let summaryText=monthName+" "+year+
+"\nTotal Demand Entries: "+totalDemandEntries+
+"\nTotal Material Lines: "+totalMaterialLines+
+"\n\nMaterial-wise Demand:";
+const totalList=Object.values(totals).sort((a,b)=>a.name.localeCompare(b.name));
+if(!totalList.length)summaryText+="\nNo material demand found.";
+else totalList.forEach(m=>{
+summaryText+="\n"+m.name+" — Total: "+m.quantity+" "+m.unit+" | Demands: "+m.count;
+});
+$("materialSummaryInfo").textContent=summaryText;
+
+const list=$("materialSummaryList");
+if(!records.length){list.textContent="No Material Demands found for this month.";return;}
+const grouped={};
+records.forEach(r=>{
+if(!grouped[r.demandDate])grouped[r.demandDate]=[];
+grouped[r.demandDate].push(r);
+});
+Object.keys(grouped).sort((a,b)=>b.localeCompare(a)).forEach(date=>{
+const group=document.createElement("div");group.className="date-group";
+const content=document.createElement("div");content.className="group-content hidden";
+const heading=document.createElement("button");heading.className="summary-date-btn";
+function updateHeading(){
+heading.textContent="📅 "+date+" | Total Demands: "+grouped[date].length+(content.classList.contains("hidden")?" ▼":" ▲");
+}
+updateHeading();
+heading.addEventListener("click",()=>{content.classList.toggle("hidden");updateHeading();});
+grouped[date].forEach((record,index)=>{
+const box=document.createElement("div");box.className="info";
+const title=document.createElement("h3");title.textContent="Demand "+(index+1)+" | "+(record.shift||"");
+const details=document.createElement("div");details.className="work-details";details.textContent=materialRecordText(record);
+box.append(title,details);content.appendChild(box);
+});
+group.append(heading,content);list.appendChild(group);
+});
+}catch(e){$("materialSummaryInfo").textContent="Unable to load Material Summary: "+e.message;}
+}
+window.loadMaterialMonthlySummary=loadMaterialMonthlySummary;
 
 /* DEFAULT DATE */
 $("shiftDate").value=today;
 $("eqDate").value=today;
+$("demandDate").value=today;
 updateWorkDisplay();
 contractorChanged();
+addMaterialItem();
 </script>
 </body>
 </html>
