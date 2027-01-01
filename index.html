@@ -125,7 +125,7 @@ label{font-weight:bold;display:block;margin-top:10px}
 </div>
 </div>
 
-<!-- TODAY WORK SINGLE PAGE -->
+<!-- TODAY WORK -->
 
 <div id="todayPage" class="page hidden">
 <button class="back" onclick="showPage('homePage')">← Back</button>
@@ -360,6 +360,8 @@ const $=id=>document.getElementById(id);
 const shiftId=(date,shift)=>date+"_"+shift;
 const today=new Date().toLocaleDateString("en-CA");
 
+/* PAGE NAVIGATION */
+
 function showPage(id){
  document.querySelectorAll(".main,.page").forEach(p=>p.classList.add("hidden"));
  $(id).classList.remove("hidden");
@@ -554,7 +556,7 @@ function contractorChanged(){
 }
 window.contractorChanged=contractorChanged;
 
-/* SAVE ALL TODAY WORK IN ONE CLICK */
+/* SAVE TODAY WORK */
 
 async function saveTodayWork(){
  const date=$("shiftDate").value;
@@ -741,6 +743,8 @@ yearSelect.addEventListener("change",()=>{
  if(selectedMonth)loadMonthlyWorkSummary();
 });
 
+/* WORK SUMMARY - DATE GROUPING */
+
 async function loadMonthlyWorkSummary(){
  if(!selectedMonth)return;
 
@@ -765,7 +769,10 @@ async function loadMonthlyWorkSummary(){
    }
   });
 
-  records.sort((a,b)=>(b.workDate||"").localeCompare(a.workDate||""));
+  records.sort((a,b)=>
+   (b.workDate||"").localeCompare(a.workDate||"") ||
+   (a.shift||"").localeCompare(b.shift||"")
+  );
 
   $("workSummaryInfo").textContent=
    monthName+" "+year+" | Total Work Entries: "+records.length;
@@ -777,46 +784,74 @@ async function loadMonthlyWorkSummary(){
    return;
   }
 
-  records.forEach((record,index)=>{
-   const card=document.createElement("div");
-   card.className="work-card";
+  const grouped={};
 
-   const heading=document.createElement("h3");
-   heading.textContent=(index+1)+". "+record.workDate+" | "+record.shift;
-
-   const staffHeading=document.createElement("h4");
-   staffHeading.textContent="Staff Details:";
-
-   const staffDetails=document.createElement("div");
-   staffDetails.className="work-details";
-
-   if(Array.isArray(record.staff)&&record.staff.length){
-    staffDetails.textContent=record.staff.map((person,i)=>
-     (i+1)+". "+(person.name||"")+" - "+(person.designation||"")
-    ).join("\n");
-   }else{
-    staffDetails.textContent="No staff details available.";
+  records.forEach(record=>{
+   if(!grouped[record.workDate]){
+    grouped[record.workDate]=[];
    }
+   grouped[record.workDate].push(record);
+  });
 
-   const contractorDetails=document.createElement("div");
-   contractorDetails.className="work-details";
+  Object.keys(grouped).sort((a,b)=>b.localeCompare(a)).forEach(date=>{
+   const dateCard=document.createElement("div");
+   dateCard.className="work-card";
 
-   if(record.contractor==="Yes"){
-    contractorDetails.textContent=
-     "Contractor Labour: Yes\nNumber of Labour: "+(record.contractorCount||0);
-   }else{
-    contractorDetails.textContent="Contractor Labour: No";
-   }
+   const dateHeading=document.createElement("h3");
+   dateHeading.textContent="Date: "+date;
+   dateCard.appendChild(dateHeading);
 
-   const workHeading=document.createElement("h4");
-   workHeading.textContent="Work Details:";
+   grouped[date].forEach(record=>{
+    const shiftBox=document.createElement("div");
+    shiftBox.className="info";
 
-   const details=document.createElement("div");
-   details.className="work-details";
-   details.textContent=record.workDetails;
+    const shiftHeading=document.createElement("h3");
+    shiftHeading.textContent=record.shift+" Shift";
 
-   card.append(heading,staffHeading,staffDetails,contractorDetails,workHeading,details);
-   list.appendChild(card);
+    const staffHeading=document.createElement("h4");
+    staffHeading.textContent="Staff Details:";
+
+    const staffDetails=document.createElement("div");
+    staffDetails.className="work-details";
+
+    if(Array.isArray(record.staff)&&record.staff.length){
+     staffDetails.textContent=record.staff.map((person,i)=>
+      (i+1)+". "+(person.name||"")+" - "+(person.designation||"")
+     ).join("\n");
+    }else{
+     staffDetails.textContent="No staff details available.";
+    }
+
+    const contractorDetails=document.createElement("div");
+    contractorDetails.className="work-details";
+
+    if(record.contractor==="Yes"){
+     contractorDetails.textContent=
+      "Contractor Labour: Yes\nNumber of Labour: "+(record.contractorCount||0);
+    }else{
+     contractorDetails.textContent="Contractor Labour: No";
+    }
+
+    const workHeading=document.createElement("h4");
+    workHeading.textContent="Work Details:";
+
+    const details=document.createElement("div");
+    details.className="work-details";
+    details.textContent=record.workDetails;
+
+    shiftBox.append(
+     shiftHeading,
+     staffHeading,
+     staffDetails,
+     contractorDetails,
+     workHeading,
+     details
+    );
+
+    dateCard.appendChild(shiftBox);
+   });
+
+   list.appendChild(dateCard);
   });
 
  }catch(error){
@@ -1153,6 +1188,8 @@ eqYear.addEventListener("change",()=>{
  if(equipmentSelectedMonth)loadEquipmentSummary();
 });
 
+/* EQUIPMENT SUMMARY - DATE GROUPING */
+
 async function loadEquipmentSummary(){
  if(!equipmentSelectedMonth)return;
 
@@ -1176,7 +1213,8 @@ async function loadEquipmentSummary(){
   });
 
   records.sort((a,b)=>
-   (b.replacementDate||"").localeCompare(a.replacementDate||"")
+   (a.replacementDate||"").localeCompare(b.replacementDate||"") ||
+   (a.shift||"").localeCompare(b.shift||"")
   );
 
   const counts={
@@ -1226,19 +1264,39 @@ async function loadEquipmentSummary(){
    return;
   }
 
-  records.forEach((r,index)=>{
-   const card=document.createElement("div");
-   card.className="work-card";
+  const grouped={};
 
-   const heading=document.createElement("h3");
-   heading.textContent=(index+1)+". "+r.category+" | "+r.replacementDate;
+  records.forEach(r=>{
+   if(!grouped[r.replacementDate]){
+    grouped[r.replacementDate]=[];
+   }
+   grouped[r.replacementDate].push(r);
+  });
 
-   const details=document.createElement("div");
-   details.className="work-details";
-   details.textContent=equipmentRecordText(r);
+  Object.keys(grouped).sort((a,b)=>b.localeCompare(a)).forEach(date=>{
+   const dateCard=document.createElement("div");
+   dateCard.className="work-card";
 
-   card.append(heading,details);
-   list.appendChild(card);
+   const dateHeading=document.createElement("h3");
+   dateHeading.textContent="Date: "+date;
+   dateCard.appendChild(dateHeading);
+
+   grouped[date].forEach((r,index)=>{
+    const equipmentBox=document.createElement("div");
+    equipmentBox.className="info";
+
+    const heading=document.createElement("h3");
+    heading.textContent=(index+1)+". "+r.category+" | "+(r.shift||"");
+
+    const details=document.createElement("div");
+    details.className="work-details";
+    details.textContent=equipmentRecordText(r);
+
+    equipmentBox.append(heading,details);
+    dateCard.appendChild(equipmentBox);
+   });
+
+   list.appendChild(dateCard);
   });
 
  }catch(e){
