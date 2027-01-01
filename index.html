@@ -228,8 +228,6 @@ label{font-weight:bold;display:block;margin-top:10px}
 <div class="panel"><h3>Attendance</h3><p>Coming soon.</p></div>
 </div>
 
-<!-- EQUIPMENT REPLACED ENTRY -->
-
 <div id="equipmentPage" class="page hidden">
 <button class="back" onclick="showPage('homePage')">← Back</button>
 <div class="panel">
@@ -1018,6 +1016,7 @@ eqYear.addEventListener("change",()=>{
 
 async function loadEquipmentSummary(){
  if(!equipmentSelectedMonth)return;
+
  const year=eqYear.value;
  const monthName=months[Number(equipmentSelectedMonth)-1];
 
@@ -1030,26 +1029,60 @@ async function loadEquipmentSummary(){
 
   snap.forEach(item=>{
    const r=item.data();
-   if(r.replacementDate&&r.replacementDate.startsWith(year+"-"+equipmentSelectedMonth)){
+
+   if(r.replacementDate &&
+      r.replacementDate.startsWith(year+"-"+equipmentSelectedMonth)){
     records.push({id:item.id,...r});
    }
   });
 
-  records.sort((a,b)=>(b.replacementDate||"").localeCompare(a.replacementDate||""));
+  records.sort((a,b)=>
+   (b.replacementDate||"").localeCompare(a.replacementDate||"")
+  );
 
-  const counts={Charger:0,Battery:0,LED:0,"DAC Sensor":0,Points:0};
+  const counts={
+   Charger:0,
+   Battery:0,
+   LED:0,
+   "DAC Sensor":0,
+   Points:0
+  };
+
+  const pointCounts={
+   Rodding:0,
+   Trolley:0,
+   "Wiring Tree":0,
+   Clutch:0,
+   Motor:0
+  };
+
   records.forEach(r=>{
-   if(counts[r.category]!==undefined)counts[r.category]++;
+   if(counts[r.category]!==undefined){
+    counts[r.category]++;
+   }
+
+   if(r.category==="Points" &&
+      pointCounts[r.pointItem]!==undefined){
+    pointCounts[r.pointItem]++;
+   }
   });
 
   $("equipmentSummaryInfo").textContent=
    monthName+" "+year+
    "\nTotal Equipment Replacements: "+records.length+
-   "\nCharger: "+counts.Charger+" | Battery: "+counts.Battery+
-   "\nLED: "+counts.LED+" | DAC Sensor: "+counts["DAC Sensor"]+
-   "\nPoints: "+counts.Points;
+   "\nCharger: "+counts.Charger+
+   " | Battery: "+counts.Battery+
+   "\nLED: "+counts.LED+
+   " | DAC Sensor: "+counts["DAC Sensor"]+
+   "\nTotal Points: "+counts.Points+
+   "\nRodding: "+pointCounts.Rodding+
+   " | Trolley: "+pointCounts.Trolley+
+   "\nWiring Tree: "+pointCounts["Wiring Tree"]+
+   " | Clutch: "+pointCounts.Clutch+
+   " | Motor: "+pointCounts.Motor;
 
   const list=$("equipmentSummaryList");
+
   if(!records.length){
    list.textContent="No equipment replacements found for this month.";
    return;
@@ -1058,19 +1091,25 @@ async function loadEquipmentSummary(){
   records.forEach((r,index)=>{
    const card=document.createElement("div");
    card.className="work-card";
+
    const heading=document.createElement("h3");
-   heading.textContent=(index+1)+". "+r.category+" | "+r.replacementDate;
+   heading.textContent=
+    (index+1)+". "+r.category+" | "+r.replacementDate;
+
    const details=document.createElement("div");
    details.className="work-details";
    details.textContent=equipmentRecordText(r);
+
    card.append(heading,details);
    list.appendChild(card);
   });
 
  }catch(e){
-  $("equipmentSummaryInfo").textContent="Unable to load summary: "+e.message;
+  $("equipmentSummaryInfo").textContent=
+   "Unable to load summary: "+e.message;
  }
 }
+
 window.loadEquipmentSummary=loadEquipmentSummary;
 
 /* DEFAULT DATE */
