@@ -81,8 +81,6 @@ label{font-weight:bold;display:block;margin-top:10px}
 
 <body>
 
-<!-- LOGIN -->
-
 <div id="loginScreen" class="login">
 <h2>PAREL Central</h2>
 <p style="text-align:center">Railway Work Management</p>
@@ -102,8 +100,6 @@ label{font-weight:bold;display:block;margin-top:10px}
 <button class="logout" id="logoutBtn">Logout</button>
 </header>
 
-<!-- DASHBOARD -->
-
 <div id="homePage" class="main">
 <h2>Dashboard</h2>
 <div class="grid">
@@ -116,8 +112,6 @@ label{font-weight:bold;display:block;margin-top:10px}
 </div>
 </div>
 
-<!-- TODAY WORK -->
-
 <div id="todayPage" class="page hidden">
 <button class="back" onclick="showPage('homePage')">← Back</button>
 <div class="panel">
@@ -129,8 +123,6 @@ label{font-weight:bold;display:block;margin-top:10px}
 <button class="menu" onclick="openRecords()">5. Edit Records</button>
 </div>
 </div>
-
-<!-- DATE SHIFT -->
 
 <div id="shiftPage" class="page hidden">
 <button class="back" onclick="showPage('todayPage')">← Back</button>
@@ -151,16 +143,12 @@ label{font-weight:bold;display:block;margin-top:10px}
 </div>
 </div>
 
-<!-- STAFF -->
-
 <div id="staffPage" class="page hidden">
 <button class="back" onclick="showPage('todayPage')">← Back</button>
 <div class="panel">
 <h3>Staff in Shift</h3>
-
 <label>Select Work Date</label>
 <input type="date" id="staffDate">
-
 <label>Select Shift</label>
 <select id="staffShift">
 <option value="">Select Shift</option>
@@ -168,13 +156,10 @@ label{font-weight:bold;display:block;margin-top:10px}
 <option value="Evening">Evening</option>
 <option value="Night">Night</option>
 </select>
-
 <button class="secondary" onclick="loadStaff()">LOAD SHIFT DETAILS</button>
 <hr>
-
 <label>Staff Name</label>
 <input id="staffName" placeholder="Enter Staff Name">
-
 <label>Designation</label>
 <select id="staffDesignation">
 <option value="">Select Designation</option>
@@ -182,54 +167,41 @@ label{font-weight:bold;display:block;margin-top:10px}
 <option value="ESM">ESM</option>
 <option value="Asst">Asst</option>
 </select>
-
 <button class="secondary" onclick="addStaff()">ADD STAFF</button>
-
 <h3>Staff List</h3>
 <div id="staffList">No staff added.</div>
-
 <hr>
 <label>Contractor Labour (If Any)</label>
 <div class="radio">
 <label><input type="radio" name="contractor" value="Yes" onchange="contractorChanged()"> Yes</label>
 <label><input type="radio" name="contractor" value="No" checked onchange="contractorChanged()"> No</label>
 </div>
-
 <div id="contractorBox" class="hidden">
 <label>Number of Contractor Labour</label>
 <input type="number" id="contractorCount" min="1">
 </div>
-
 <button class="primary" onclick="saveStaffDetails()">SAVE STAFF DETAILS</button>
 <p id="staffStatus" class="status"></p>
 </div>
 </div>
 
-<!-- WORK ENTRY -->
-
 <div id="workEntryPage" class="page hidden">
 <button class="back" onclick="showPage('todayPage')">← Back</button>
 <div class="panel">
 <h3>Work Entry</h3>
-
 <div class="info">
 <label>Work Date</label>
 <div id="workDateDisplay">Not selected</div>
 <label>Shift</label>
 <div id="workShiftDisplay">Not selected</div>
 </div>
-
 <button class="secondary" onclick="loadWorkEntry()">LOAD WORK DETAILS</button>
-
 <label>Work Details</label>
 <textarea id="workDetails" placeholder="Enter today's work details here..."></textarea>
-
 <button class="primary" onclick="saveWorkDetails()">SAVE WORK DETAILS</button>
 <p id="workStatus" class="status"></p>
 </div>
 </div>
-
-<!-- RECORDS -->
 
 <div id="recordsPage" class="page hidden">
 <button class="back" onclick="showPage('todayPage')">← Back</button>
@@ -240,8 +212,6 @@ label{font-weight:bold;display:block;margin-top:10px}
 <p id="recordsStatus" class="status"></p>
 </div>
 </div>
-
-<!-- OTHER TABS -->
 
 <div id="taskPage" class="page hidden">
 <button class="back" onclick="showPage('homePage')">← Back</button>
@@ -262,7 +232,6 @@ label{font-weight:bold;display:block;margin-top:10px}
 
 <div id="equipmentPage" class="page hidden">
 <button class="back" onclick="showPage('homePage')">← Back</button>
-
 <div class="panel">
 <h3>Equipment Replaced</h3>
 
@@ -295,17 +264,13 @@ label{font-weight:bold;display:block;margin-top:10px}
 <button class="primary" onclick="saveEquipmentReplacement()">
 SAVE EQUIPMENT REPLACEMENT
 </button>
-
 <p id="equipmentStatus" class="status"></p>
 
 <h3>Saved Equipment Records</h3>
 <button class="secondary" onclick="loadEquipmentRecords()">REFRESH RECORDS</button>
 <div id="equipmentRecords">No records loaded.</div>
-
 </div>
 </div>
-
-<!-- MONTHLY SUMMARY MENU -->
 
 <div id="monthlyPage" class="page hidden">
 <button class="back" onclick="showPage('homePage')">← Back</button>
@@ -316,49 +281,33 @@ SAVE EQUIPMENT REPLACEMENT
 </div>
 </div>
 
-<!-- WORK SUMMARY -->
-
 <div id="workSummaryPage" class="page hidden">
 <button class="back" onclick="showPage('monthlyPage')">← Back</button>
 <div class="panel">
 <h3>Monthly Work Summary</h3>
-
 <label>Select Year</label>
 <select id="summaryYear"></select>
-
 <h3>Select Month</h3>
 <div class="months" id="monthButtons"></div>
-
 <div class="info" id="workSummaryInfo">Please select a month.</div>
 <div id="workSummaryList"></div>
 </div>
 </div>
 
-<!-- EQUIPMENT SUMMARY -->
-
 <div id="materialSummaryPage" class="page hidden">
 <button class="back" onclick="showPage('monthlyPage')">← Back</button>
-
 <div class="panel">
 <h3>Equipment Replaced Summary</h3>
-
 <label>Select Year</label>
 <select id="equipmentSummaryYear"></select>
-
 <h3>Select Month</h3>
 <div class="months" id="equipmentMonthButtons"></div>
-
-<div class="info" id="equipmentSummaryInfo">
-Please select a month.
-</div>
-
+<div class="info" id="equipmentSummaryInfo">Please select a month.</div>
 <div id="equipmentSummaryList"></div>
 </div>
 </div>
 
 </div>
-
-<!-- FIREBASE JAVASCRIPT -->
 
 <script type="module">
 
@@ -381,7 +330,6 @@ import {
  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-
 const firebaseConfig={
  apiKey:"AIzaSyCWMtEQfk8PKQ3shB914z2b3_kUJ9hC6DQ",
  authDomain:"parel-central.firebaseapp.com",
@@ -399,7 +347,6 @@ let staffMembers=[];
 let currentRecordId=null;
 
 const $=id=>document.getElementById(id);
-
 const shiftId=(date,shift)=>date+"_"+shift;
 
 function showPage(id){
@@ -408,7 +355,6 @@ function showPage(id){
  window.scrollTo(0,0);
 }
 window.showPage=showPage;
-
 
 /* LOGIN */
 
@@ -426,14 +372,11 @@ onAuthStateChanged(auth,user=>{
 $("loginBtn").addEventListener("click",async()=>{
  const id=$("loginId").value.trim();
  const password=$("password").value;
-
  $("loginMessage").textContent="Please wait...";
-
  if(id!=="parel"){
   $("loginMessage").textContent="Invalid login ID";
   return;
  }
-
  try{
   await signInWithEmailAndPassword(auth,"rustamkhan.30@gmail.com",password);
   $("loginMessage").textContent="";
@@ -444,126 +387,77 @@ $("loginBtn").addEventListener("click",async()=>{
 
 $("logoutBtn").addEventListener("click",async()=>signOut(auth));
 
-
 /* DATE SHIFT */
 
 function validShift(date,shift){
- if(!date){
-  alert("Please select work date.");
-  return false;
- }
- if(!shift){
-  alert("Please select shift.");
-  return false;
- }
+ if(!date){alert("Please select work date.");return false;}
+ if(!shift){alert("Please select shift.");return false;}
  return true;
 }
 
 async function saveShift(){
-
  const date=$("shiftDate").value;
  const shift=$("shiftName").value;
-
  if(!validShift(date,shift))return;
-
  try{
   const id=shiftId(date,shift);
-
   await setDoc(doc(db,"shiftDetails",id),{
-   workDate:date,
-   shift:shift,
-   updatedAt:serverTimestamp()
+   workDate:date,shift:shift,updatedAt:serverTimestamp()
   },{merge:true});
-
   currentRecordId=id;
   $("staffDate").value=date;
   $("staffShift").value=shift;
-
   $("shiftStatus").textContent="Date & Shift saved successfully.";
-
  }catch(e){
   $("shiftStatus").textContent="Error: "+e.message;
  }
 }
 window.saveShift=saveShift;
 
-
 /* STAFF */
 
 function openStaffPage(){
-
  if($("shiftDate").value)$("staffDate").value=$("shiftDate").value;
  if($("shiftName").value)$("staffShift").value=$("shiftName").value;
-
  showPage("staffPage");
 }
 window.openStaffPage=openStaffPage;
 
-
 async function loadStaff(){
-
  const date=$("staffDate").value;
  const shift=$("staffShift").value;
-
  if(!validShift(date,shift))return;
-
  try{
   const id=shiftId(date,shift);
   const snap=await getDoc(doc(db,"shiftDetails",id));
-
   currentRecordId=id;
-
-  staffMembers=
-   snap.exists()&&Array.isArray(snap.data().staff)?
-   snap.data().staff:[];
-
+  staffMembers=snap.exists()&&Array.isArray(snap.data().staff)?snap.data().staff:[];
   const data=snap.exists()?snap.data():{};
-
   const contractor=data.contractor||"No";
-
   document.querySelectorAll('input[name="contractor"]').forEach(r=>{
    r.checked=r.value===contractor;
   });
-
   $("contractorCount").value=data.contractorCount||"";
-
   contractorChanged();
   renderStaff();
-
-  $("staffStatus").textContent=
-   snap.exists()?"Shift details loaded.":"No saved record found. Add staff.";
-
+  $("staffStatus").textContent=snap.exists()?"Shift details loaded.":"No saved record found. Add staff.";
  }catch(e){
   $("staffStatus").textContent="Error: "+e.message;
  }
 }
 window.loadStaff=loadStaff;
 
-
 function addStaff(){
-
  const name=$("staffName").value.trim();
  const designation=$("staffDesignation").value;
-
- if(!name){
-  alert("Enter staff name.");
-  return;
- }
-
- if(!designation){
-  alert("Select designation.");
-  return;
- }
-
+ if(!name){alert("Enter staff name.");return;}
+ if(!designation){alert("Select designation.");return;}
  staffMembers.push({name,designation});
-
  $("staffName").value="";
  $("staffDesignation").value="";
-
  renderStaff();
 }
 window.addStaff=addStaff;
-
 
 function removeStaff(index){
  staffMembers.splice(index,1);
@@ -571,447 +465,259 @@ function removeStaff(index){
 }
 window.removeStaff=removeStaff;
 
-
 function renderStaff(){
-
  const list=$("staffList");
  list.replaceChildren();
-
- if(!staffMembers.length){
-  list.textContent="No staff added.";
-  return;
- }
-
+ if(!staffMembers.length){list.textContent="No staff added.";return;}
  staffMembers.forEach((person,index)=>{
-
   const item=document.createElement("div");
   item.className="staff";
-
   const info=document.createElement("span");
   info.textContent=(index+1)+". "+person.name+" — "+person.designation;
-
   const btn=document.createElement("button");
   btn.className="del";
   btn.textContent="Remove";
   btn.addEventListener("click",()=>removeStaff(index));
-
   item.append(info,btn);
   list.appendChild(item);
  });
 }
 
-
 function contractorChanged(){
-
- const selected=
- document.querySelector('input[name="contractor"]:checked')?.value;
-
+ const selected=document.querySelector('input[name="contractor"]:checked')?.value;
  $("contractorBox").classList.toggle("hidden",selected!=="Yes");
-
  if(selected==="No")$("contractorCount").value="";
 }
 window.contractorChanged=contractorChanged;
 
-
 async function saveStaffDetails(){
-
  const date=$("staffDate").value;
  const shift=$("staffShift").value;
-
  if(!validShift(date,shift))return;
-
- const contractor=
- document.querySelector('input[name="contractor"]:checked')?.value||"No";
-
+ const contractor=document.querySelector('input[name="contractor"]:checked')?.value||"No";
  let count=0;
-
  if(contractor==="Yes"){
-
   count=Number($("contractorCount").value);
-
   if(!Number.isInteger(count)||count<1){
-   alert("Enter valid contractor labour number.");
-   return;
+   alert("Enter valid contractor labour number.");return;
   }
  }
-
  try{
-
   const id=shiftId(date,shift);
-
   await setDoc(doc(db,"shiftDetails",id),{
-   workDate:date,
-   shift:shift,
-   staff:staffMembers,
-   contractor:contractor,
-   contractorCount:count,
-   updatedAt:serverTimestamp()
+   workDate:date,shift:shift,staff:staffMembers,
+   contractor:contractor,contractorCount:count,updatedAt:serverTimestamp()
   },{merge:true});
-
   currentRecordId=id;
-
   $("staffStatus").textContent="Staff details saved successfully.";
-
  }catch(e){
   $("staffStatus").textContent="Error: "+e.message;
  }
 }
 window.saveStaffDetails=saveStaffDetails;
 
-
 /* WORK ENTRY */
 
 function getSelectedShift(){
-
  const date=$("staffDate").value||$("shiftDate").value;
  const shift=$("staffShift").value||$("shiftName").value;
-
  return {date,shift};
 }
 
-
 async function openWorkPage(){
-
  const {date,shift}=getSelectedShift();
-
- if(!validShift(date,shift)){
-  showPage("shiftPage");
-  return;
- }
-
+ if(!validShift(date,shift)){showPage("shiftPage");return;}
  $("workDateDisplay").textContent=date;
  $("workShiftDisplay").textContent=shift;
  $("workDetails").value="";
  $("workStatus").textContent="";
-
  showPage("workEntryPage");
-
  await loadWorkEntry();
 }
 window.openWorkPage=openWorkPage;
 
-
 async function loadWorkEntry(){
-
  const {date,shift}=getSelectedShift();
-
  if(!validShift(date,shift))return;
-
  $("workDateDisplay").textContent=date;
  $("workShiftDisplay").textContent=shift;
-
  try{
-
   const snap=await getDoc(doc(db,"shiftDetails",shiftId(date,shift)));
-
-  $("workDetails").value=
-   snap.exists()?snap.data().workDetails||"":"";
-
-  $("workStatus").textContent=
-   snap.exists()&&snap.data().workDetails?
+  $("workDetails").value=snap.exists()?snap.data().workDetails||"":"";
+  $("workStatus").textContent=snap.exists()&&snap.data().workDetails?
    "Saved work details loaded.":"No work entry saved yet.";
-
  }catch(e){
   $("workStatus").textContent="Error: "+e.message;
  }
 }
 window.loadWorkEntry=loadWorkEntry;
 
-
 async function saveWorkDetails(){
-
  const {date,shift}=getSelectedShift();
-
  if(!validShift(date,shift))return;
-
  const details=$("workDetails").value.trim();
-
- if(!details){
-  alert("Please enter Work Details.");
-  return;
- }
-
+ if(!details){alert("Please enter Work Details.");return;}
  try{
-
   const id=shiftId(date,shift);
-
   await setDoc(doc(db,"shiftDetails",id),{
-   workDate:date,
-   shift:shift,
-   workDetails:details,
-   updatedAt:serverTimestamp()
+   workDate:date,shift:shift,workDetails:details,updatedAt:serverTimestamp()
   },{merge:true});
-
   currentRecordId=id;
-
   $("workStatus").textContent="Work details saved successfully.";
-
  }catch(e){
   $("workStatus").textContent="Error: "+e.message;
  }
 }
 window.saveWorkDetails=saveWorkDetails;
 
-
 /* VIEW AND EDIT RECORDS */
 
-function openRecords(){
- showPage("recordsPage");
- loadRecords();
-}
+function openRecords(){showPage("recordsPage");loadRecords();}
 window.openRecords=openRecords;
 
-
 async function loadRecords(){
-
  $("recordsList").textContent="Loading records...";
-
  try{
-
   const snap=await getDocs(collection(db,"shiftDetails"));
   const records=[];
-
-  snap.forEach(item=>{
-   records.push({id:item.id,...item.data()});
-  });
-
-  records.sort((a,b)=>
-   (b.workDate||"").localeCompare(a.workDate||"")
-  );
-
+  snap.forEach(item=>records.push({id:item.id,...item.data()}));
+  records.sort((a,b)=>(b.workDate||"").localeCompare(a.workDate||""));
   const list=$("recordsList");
   list.replaceChildren();
-
-  if(!records.length){
-   list.textContent="No saved records found.";
-   return;
-  }
-
+  if(!records.length){list.textContent="No saved records found.";return;}
   records.forEach(record=>{
-
    const item=document.createElement("div");
    item.className="record";
-
    const info=document.createElement("span");
-
-   info.textContent=
-    (record.workDate||"No date")+" | "+
-    (record.shift||"No shift")+" | Staff: "+
-    (record.staff?.length||0)+" | Work: "+
-    (record.workDetails?"Saved":"Not entered");
-
+   info.textContent=(record.workDate||"No date")+" | "+(record.shift||"No shift")+
+    " | Staff: "+(record.staff?.length||0)+" | Work: "+(record.workDetails?"Saved":"Not entered");
    const btn=document.createElement("button");
    btn.className="edit";
    btn.textContent="Edit";
    btn.addEventListener("click",()=>editRecord(record));
-
    item.append(info,btn);
    list.appendChild(item);
   });
-
   $("recordsStatus").textContent=records.length+" record(s) found.";
-
  }catch(e){
-
   $("recordsList").textContent="Unable to load records.";
   $("recordsStatus").textContent="Error: "+e.message;
  }
 }
 window.loadRecords=loadRecords;
 
-
 function editRecord(record){
-
  currentRecordId=record.id;
-
  $("staffDate").value=record.workDate||"";
  $("staffShift").value=record.shift||"";
-
  $("shiftDate").value=record.workDate||"";
  $("shiftName").value=record.shift||"";
-
- staffMembers=
-  Array.isArray(record.staff)?
-  record.staff.map(s=>({...s})):[];
-
+ staffMembers=Array.isArray(record.staff)?record.staff.map(s=>({...s})):[];
  const contractor=record.contractor||"No";
-
  document.querySelectorAll('input[name="contractor"]').forEach(r=>{
   r.checked=r.value===contractor;
  });
-
  $("contractorCount").value=record.contractorCount||"";
-
  contractorChanged();
  renderStaff();
-
  $("staffStatus").textContent="Record loaded. Edit staff and save.";
-
  showPage("staffPage");
 }
 window.editRecord=editRecord;
 
-
 /* MONTHLY WORK SUMMARY */
 
-const months=[
- "January","February","March","April","May","June",
- "July","August","September","October","November","December"
-];
-
+const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const yearSelect=$("summaryYear");
 const currentYear=new Date().getFullYear();
 
 for(let year=currentYear;year>=currentYear-5;year--){
-
  const option=document.createElement("option");
  option.value=year;
  option.textContent=year;
-
  yearSelect.appendChild(option);
 }
 
 let selectedMonth=null;
 
 months.forEach((month,index)=>{
-
  const btn=document.createElement("button");
  btn.textContent=month;
-
  btn.addEventListener("click",()=>{
-
   selectedMonth=String(index+1).padStart(2,"0");
-
-  document.querySelectorAll("#monthButtons button")
-   .forEach(b=>b.classList.remove("active"));
-
+  document.querySelectorAll("#monthButtons button").forEach(b=>b.classList.remove("active"));
   btn.classList.add("active");
-
   loadMonthlyWorkSummary();
  });
-
  $("monthButtons").appendChild(btn);
 });
 
-
 function openWorkSummary(){
-
  showPage("workSummaryPage");
-
  if(selectedMonth)loadMonthlyWorkSummary();
 }
 window.openWorkSummary=openWorkSummary;
-
 
 yearSelect.addEventListener("change",()=>{
  if(selectedMonth)loadMonthlyWorkSummary();
 });
 
-
 async function loadMonthlyWorkSummary(){
-
  if(!selectedMonth)return;
-
  const year=yearSelect.value;
  const monthName=months[Number(selectedMonth)-1];
-
- $("workSummaryInfo").textContent=
-  "Loading "+monthName+" "+year+"...";
-
+ $("workSummaryInfo").textContent="Loading "+monthName+" "+year+"...";
  $("workSummaryList").replaceChildren();
-
  try{
-
   const snap=await getDocs(collection(db,"shiftDetails"));
   const records=[];
-
   snap.forEach(item=>{
-
    const data=item.data();
-
-   if(
-    data.workDate &&
-    data.workDate.startsWith(year+"-"+selectedMonth) &&
-    typeof data.workDetails==="string" &&
-    data.workDetails.trim()!==""
-   ){
-
-    records.push({
-     ...data,
-     id:item.id
-    });
+   if(data.workDate&&data.workDate.startsWith(year+"-"+selectedMonth)&&
+      typeof data.workDetails==="string"&&data.workDetails.trim()!==""){
+    records.push({...data,id:item.id});
    }
   });
-
-  records.sort((a,b)=>
-   (b.workDate||"").localeCompare(a.workDate||"")
-  );
-
-  $("workSummaryInfo").textContent=
-   monthName+" "+year+
-   " | Total Work Entries: "+records.length;
-
+  records.sort((a,b)=>(b.workDate||"").localeCompare(a.workDate||""));
+  $("workSummaryInfo").textContent=monthName+" "+year+" | Total Work Entries: "+records.length;
   const list=$("workSummaryList");
-
-  if(!records.length){
-   list.textContent="No work entries found for this month.";
-   return;
-  }
-
+  if(!records.length){list.textContent="No work entries found for this month.";return;}
   records.forEach((record,index)=>{
-
    const card=document.createElement("div");
    card.className="work-card";
-
    const heading=document.createElement("h3");
-   heading.textContent=
-    (index+1)+". "+record.workDate+" | "+record.shift;
-
+   heading.textContent=(index+1)+". "+record.workDate+" | "+record.shift;
    const details=document.createElement("div");
    details.className="work-details";
    details.textContent=record.workDetails;
-
    card.append(heading,details);
    list.appendChild(card);
   });
-
  }catch(error){
-
-  $("workSummaryInfo").textContent=
-   "Unable to load summary: "+error.message;
+  $("workSummaryInfo").textContent="Unable to load summary: "+error.message;
  }
 }
 window.loadMonthlyWorkSummary=loadMonthlyWorkSummary;
 
-
 /* EQUIPMENT REPLACED ENTRY */
 
 function openEquipmentPage(){
-
  $("eqDate").value=today;
  $("eqShift").value=$("shiftName").value||"";
  $("eqEmployee").value="";
  $("eqCategory").value="";
  $("equipmentFields").innerHTML="";
  $("equipmentStatus").textContent="";
-
  showPage("equipmentPage");
  loadEquipmentRecords();
 }
 window.openEquipmentPage=openEquipmentPage;
 
-
 function equipmentInput(label,id,placeholder="Enter "+label){
-
- return `
- <label>${label}</label>
- <input id="${id}" placeholder="${placeholder}">
- `;
+ return `<label>${label}</label><input id="${id}" placeholder="${placeholder}">`;
 }
 
-
 function equipmentDetailsGroup(title,prefix){
-
  return `
  <h3 class="section-title">${title}</h3>
  ${equipmentInput("Serial Number",prefix+"Serial")}
@@ -1020,78 +726,106 @@ function equipmentDetailsGroup(title,prefix){
  `;
 }
 
-
 function renderEquipmentFields(){
-
  const category=$("eqCategory").value;
  const box=$("equipmentFields");
-
  box.innerHTML="";
 
- if(category==="Charger" || category==="Battery"){
-
-  box.innerHTML=
-   equipmentDetailsGroup("Old Equipment Details","old")+
+ if(category==="Charger"||category==="Battery"){
+  box.innerHTML=equipmentDetailsGroup("Old Equipment Details","old")+
    equipmentDetailsGroup("New Equipment Details","new");
-
  }
-
  else if(category==="LED"){
-
   box.innerHTML=`
    <label>LED Type</label>
    <input id="ledType" placeholder="Enter LED Type">
-
    <label>Signal Name</label>
    <input id="signalName" placeholder="Enter Signal Name">
-  `+
-   equipmentDetailsGroup("Old LED Details","old")+
+  `+equipmentDetailsGroup("Old LED Details","old")+
    equipmentDetailsGroup("New LED Details","new");
-
  }
-
  else if(category==="DAC Sensor"){
-
   box.innerHTML=`
    <label>DAC Sensor Type</label>
    <input id="dacType" placeholder="Enter DAC Sensor Type">
-
    ${equipmentInput("Old Serial Number","oldSerial")}
    ${equipmentInput("New Serial Number","newSerial")}
   `;
-
  }
-
  else if(category==="Points"){
-
   box.innerHTML=`
    <label>Name of Point</label>
    <input id="pointName" placeholder="Enter Name of Point">
 
-   <label>Rodding</label>
-   <select id="rodding">
-    <option value="">Select Rodding</option>
-    <option value="Lock">Lock</option>
-    <option value="Detector">Detector</option>
-    <option value="Spring">Spring</option>
+   <label>Items</label>
+   <select id="pointItem" onchange="renderPointItemFields()">
+    <option value="">Select Item</option>
+    <option value="Rodding">Rodding</option>
+    <option value="Trolley">Trolley</option>
+    <option value="Wiring Tree">Wiring Tree</option>
+    <option value="Clutch">Clutch</option>
+    <option value="Motor">Motor</option>
    </select>
-  `+
-   equipmentDetailsGroup("Old Motor Details","old")+
-   equipmentDetailsGroup("New Motor Details","new");
+
+   <div id="pointItemFields"></div>
+  `;
  }
 }
 window.renderEquipmentFields=renderEquipmentFields;
 
+/* POINTS ITEM DETAILS */
+
+function renderPointItemFields(){
+ const item=$("pointItem").value;
+ const box=$("pointItemFields");
+ box.innerHTML="";
+
+ if(item==="Rodding"){
+  box.innerHTML=`
+   <label>Rodding Type</label>
+   <select id="roddingType">
+    <option value="">Select Rodding Type</option>
+    <option value="Lock">Lock</option>
+    <option value="Detector">Detector</option>
+    <option value="Spring">Spring</option>
+   </select>
+
+   <label>Remarks</label>
+   <textarea id="pointRemarks" placeholder="Enter Rodding remarks..."></textarea>
+  `;
+ }
+ else if(item==="Trolley"||item==="Wiring Tree"||item==="Clutch"){
+  box.innerHTML=`
+   <label>Remarks</label>
+   <textarea id="pointRemarks" placeholder="Enter ${item} remarks..."></textarea>
+  `;
+ }
+ else if(item==="Motor"){
+  box.innerHTML=`
+   <h3 class="section-title">Old Motor Details</h3>
+   ${equipmentInput("MFD","pointOldMFD")}
+   ${equipmentInput("SR No.","pointOldSRNo")}
+   ${equipmentInput("Company","pointOldCompany")}
+
+   <h3 class="section-title">New Motor Details</h3>
+   ${equipmentInput("MFD","pointNewMFD")}
+   ${equipmentInput("SR No.","pointNewSRNo")}
+   ${equipmentInput("Company","pointNewCompany")}
+
+   <label>Remarks</label>
+   <textarea id="pointRemarks" placeholder="Enter Motor remarks..."></textarea>
+  `;
+ }
+}
+window.renderPointItemFields=renderPointItemFields;
 
 async function saveEquipmentReplacement(){
-
  const date=$("eqDate").value;
  const shift=$("eqShift").value;
  const employee=$("eqEmployee").value.trim();
  const category=$("eqCategory").value;
 
  if(!date||!shift||!employee||!category){
-
   alert("Please fill Date, Shift, Employee Name and Equipment.");
   return;
  }
@@ -1103,365 +837,245 @@ async function saveEquipmentReplacement(){
   category:category
  };
 
- function val(id){
-  return $(id)?.value.trim()||"";
- }
+ function val(id){return $(id)?.value.trim()||"";}
 
  if(category==="Charger"||category==="Battery"){
-
-  data.old={
-   serial:val("oldSerial"),
-   mfd:val("oldMFD"),
-   make:val("oldMake")
-  };
-
-  data.new={
-   serial:val("newSerial"),
-   mfd:val("newMFD"),
-   make:val("newMake")
-  };
-
+  data.old={serial:val("oldSerial"),mfd:val("oldMFD"),make:val("oldMake")};
+  data.new={serial:val("newSerial"),mfd:val("newMFD"),make:val("newMake")};
  }
-
  else if(category==="LED"){
-
   data.ledType=val("ledType");
   data.signalName=val("signalName");
-
-  data.old={
-   serial:val("oldSerial"),
-   mfd:val("oldMFD"),
-   make:val("oldMake")
-  };
-
-  data.new={
-   serial:val("newSerial"),
-   mfd:val("newMFD"),
-   make:val("newMake")
-  };
-
+  data.old={serial:val("oldSerial"),mfd:val("oldMFD"),make:val("oldMake")};
+  data.new={serial:val("newSerial"),mfd:val("newMFD"),make:val("newMake")};
  }
-
  else if(category==="DAC Sensor"){
-
   data.dacType=val("dacType");
   data.oldSerial=val("oldSerial");
   data.newSerial=val("newSerial");
-
  }
-
  else if(category==="Points"){
-
   data.pointName=val("pointName");
-  data.rodding=val("rodding");
+  data.pointItem=val("pointItem");
+  data.pointRemarks=val("pointRemarks");
 
-  data.old={
-   serial:val("oldSerial"),
-   mfd:val("oldMFD"),
-   make:val("oldMake")
-  };
-
-  data.new={
-   serial:val("newSerial"),
-   mfd:val("newMFD"),
-   make:val("newMake")
-  };
-
-  if(!data.pointName||!data.rodding){
-
-   alert("Enter Point Name and select Rodding.");
+  if(!data.pointName||!data.pointItem){
+   alert("Enter Point Name and select Items.");
    return;
+  }
+
+  if(data.pointItem==="Rodding"){
+   data.roddingType=val("roddingType");
+   if(!data.roddingType){
+    alert("Please select Rodding Type.");
+    return;
+   }
+  }
+
+  if(data.pointItem==="Motor"){
+   data.oldMotor={
+    mfd:val("pointOldMFD"),
+    srNo:val("pointOldSRNo"),
+    company:val("pointOldCompany")
+   };
+   data.newMotor={
+    mfd:val("pointNewMFD"),
+    srNo:val("pointNewSRNo"),
+    company:val("pointNewCompany")
+   };
   }
  }
 
  try{
+  await setDoc(doc(collection(db,"equipmentReplaced")),{
+   ...data,
+   createdAt:serverTimestamp()
+  });
 
-  await setDoc(
-   doc(collection(db,"equipmentReplaced")),
-   {
-    ...data,
-    createdAt:serverTimestamp()
-   }
-  );
-
-  $("equipmentStatus").textContent=
-   "Equipment replacement saved successfully.";
-
+  $("equipmentStatus").textContent="Equipment replacement saved successfully.";
   $("eqCategory").value="";
   $("equipmentFields").innerHTML="";
-
   await loadEquipmentRecords();
 
  }catch(e){
-
   $("equipmentStatus").textContent="Error: "+e.message;
  }
 }
 window.saveEquipmentReplacement=saveEquipmentReplacement;
 
-
 /* EQUIPMENT RECORD DISPLAY */
 
 function equipmentRecordText(r){
+ let text="Shift: "+(r.shift||"")+"\nEmployee: "+(r.employeeName||"");
 
- let text=
-  "Shift: "+(r.shift||"")+
-  "\nEmployee: "+(r.employeeName||"");
-
- if(r.category==="Charger"||
-    r.category==="Battery"||
-    r.category==="LED"||
-    r.category==="Points"){
-
+ if(r.category==="Charger"||r.category==="Battery"||r.category==="LED"){
   if(r.category==="LED"){
    text+="\nLED Type: "+(r.ledType||"");
    text+="\nSignal Name: "+(r.signalName||"");
   }
-
-  if(r.category==="Points"){
-   text+="\nName of Point: "+(r.pointName||"");
-   text+="\nRodding: "+(r.rodding||"");
-  }
-
   text+="\nOld Serial: "+(r.old?.serial||"");
   text+="\nOld MFD: "+(r.old?.mfd||"");
   text+="\nOld Make: "+(r.old?.make||"");
-
   text+="\nNew Serial: "+(r.new?.serial||"");
   text+="\nNew MFD: "+(r.new?.mfd||"");
   text+="\nNew Make: "+(r.new?.make||"");
  }
 
  if(r.category==="DAC Sensor"){
-
   text+="\nDAC Type: "+(r.dacType||"");
   text+="\nOld Serial: "+(r.oldSerial||"");
   text+="\nNew Serial: "+(r.newSerial||"");
  }
 
+ if(r.category==="Points"){
+  text+="\nName of Point: "+(r.pointName||"");
+  const item=r.pointItem||"Rodding";
+  text+="\nItem: "+item;
+
+  if(item==="Rodding"){
+   text+="\nRodding Type: "+(r.roddingType||r.rodding||"");
+  }
+
+  if(item==="Motor"){
+   text+="\nOld Motor MFD: "+(r.oldMotor?.mfd||"");
+   text+="\nOld Motor SR No.: "+(r.oldMotor?.srNo||"");
+   text+="\nOld Motor Company: "+(r.oldMotor?.company||"");
+   text+="\nNew Motor MFD: "+(r.newMotor?.mfd||"");
+   text+="\nNew Motor SR No.: "+(r.newMotor?.srNo||"");
+   text+="\nNew Motor Company: "+(r.newMotor?.company||"");
+  }
+
+  text+="\nRemarks: "+(r.pointRemarks||"");
+ }
+
  return text;
 }
 
-
 async function loadEquipmentRecords(){
-
  const list=$("equipmentRecords");
-
  list.textContent="Loading records...";
-
  try{
-
   const snap=await getDocs(collection(db,"equipmentReplaced"));
   const records=[];
-
-  snap.forEach(item=>{
-   records.push({id:item.id,...item.data()});
-  });
-
-  records.sort((a,b)=>
-   (b.replacementDate||"").localeCompare(a.replacementDate||"")
-  );
-
+  snap.forEach(item=>records.push({id:item.id,...item.data()}));
+  records.sort((a,b)=>(b.replacementDate||"").localeCompare(a.replacementDate||""));
   list.replaceChildren();
 
-  if(!records.length){
-   list.textContent="No equipment records found.";
-   return;
-  }
+  if(!records.length){list.textContent="No equipment records found.";return;}
 
   records.forEach((record,index)=>{
-
    const card=document.createElement("div");
    card.className="work-card";
-
    const heading=document.createElement("h3");
-
-   heading.textContent=
-    (index+1)+". "+record.category+
-    " | "+(record.replacementDate||"");
-
+   heading.textContent=(index+1)+". "+record.category+" | "+(record.replacementDate||"");
    const details=document.createElement("div");
    details.className="work-details";
    details.textContent=equipmentRecordText(record);
-
    card.append(heading,details);
    list.appendChild(card);
   });
-
  }catch(e){
-
   list.textContent="Unable to load records: "+e.message;
  }
 }
 window.loadEquipmentRecords=loadEquipmentRecords;
 
-
 /* EQUIPMENT REPLACED MONTHLY SUMMARY */
 
 const eqYear=$("equipmentSummaryYear");
-
 const eqCurrentYear=new Date().getFullYear();
 
 for(let y=eqCurrentYear;y>=eqCurrentYear-5;y--){
-
  const option=document.createElement("option");
-
  option.value=y;
  option.textContent=y;
-
  eqYear.appendChild(option);
 }
 
 let equipmentSelectedMonth=null;
 
-
 months.forEach((month,index)=>{
-
  const btn=document.createElement("button");
  btn.textContent=month;
-
  btn.addEventListener("click",()=>{
-
   equipmentSelectedMonth=String(index+1).padStart(2,"0");
-
-  document.querySelectorAll("#equipmentMonthButtons button")
-   .forEach(b=>b.classList.remove("active"));
-
+  document.querySelectorAll("#equipmentMonthButtons button").forEach(b=>b.classList.remove("active"));
   btn.classList.add("active");
-
   loadEquipmentSummary();
  });
-
  $("equipmentMonthButtons").appendChild(btn);
 });
 
-
 function openEquipmentSummary(){
-
  showPage("materialSummaryPage");
-
- if(equipmentSelectedMonth){
-  loadEquipmentSummary();
- }
+ if(equipmentSelectedMonth)loadEquipmentSummary();
 }
 window.openEquipmentSummary=openEquipmentSummary;
 
-
 eqYear.addEventListener("change",()=>{
-
- if(equipmentSelectedMonth){
-  loadEquipmentSummary();
- }
+ if(equipmentSelectedMonth)loadEquipmentSummary();
 });
 
-
 async function loadEquipmentSummary(){
-
  if(!equipmentSelectedMonth)return;
-
  const year=eqYear.value;
+ const monthName=months[Number(equipmentSelectedMonth)-1];
 
- const monthName=
-  months[Number(equipmentSelectedMonth)-1];
-
- $("equipmentSummaryInfo").textContent=
-  "Loading "+monthName+" "+year+"...";
-
+ $("equipmentSummaryInfo").textContent="Loading "+monthName+" "+year+"...";
  $("equipmentSummaryList").replaceChildren();
 
  try{
-
   const snap=await getDocs(collection(db,"equipmentReplaced"));
-
   const records=[];
 
   snap.forEach(item=>{
-
    const r=item.data();
-
-   if(
-    r.replacementDate &&
-    r.replacementDate.startsWith(year+"-"+equipmentSelectedMonth)
-   ){
-
-    records.push({
-     id:item.id,
-     ...r
-    });
+   if(r.replacementDate&&r.replacementDate.startsWith(year+"-"+equipmentSelectedMonth)){
+    records.push({id:item.id,...r});
    }
   });
 
-  records.sort((a,b)=>
-   (b.replacementDate||"").localeCompare(a.replacementDate||"")
-  );
+  records.sort((a,b)=>(b.replacementDate||"").localeCompare(a.replacementDate||""));
 
-  const counts={
-   Charger:0,
-   Battery:0,
-   LED:0,
-   "DAC Sensor":0,
-   Points:0
-  };
-
+  const counts={Charger:0,Battery:0,LED:0,"DAC Sensor":0,Points:0};
   records.forEach(r=>{
-
-   if(counts[r.category]!==undefined){
-    counts[r.category]++;
-   }
+   if(counts[r.category]!==undefined)counts[r.category]++;
   });
 
   $("equipmentSummaryInfo").textContent=
    monthName+" "+year+
    "\nTotal Equipment Replacements: "+records.length+
-   "\nCharger: "+counts.Charger+
-   " | Battery: "+counts.Battery+
-   "\nLED: "+counts.LED+
-   " | DAC Sensor: "+counts["DAC Sensor"]+
+   "\nCharger: "+counts.Charger+" | Battery: "+counts.Battery+
+   "\nLED: "+counts.LED+" | DAC Sensor: "+counts["DAC Sensor"]+
    "\nPoints: "+counts.Points;
 
   const list=$("equipmentSummaryList");
-
   if(!records.length){
-
-   list.textContent=
-    "No equipment replacements found for this month.";
-
+   list.textContent="No equipment replacements found for this month.";
    return;
   }
 
   records.forEach((r,index)=>{
-
    const card=document.createElement("div");
    card.className="work-card";
-
    const heading=document.createElement("h3");
-
-   heading.textContent=
-    (index+1)+". "+r.category+
-    " | "+r.replacementDate;
-
+   heading.textContent=(index+1)+". "+r.category+" | "+r.replacementDate;
    const details=document.createElement("div");
-
    details.className="work-details";
    details.textContent=equipmentRecordText(r);
-
    card.append(heading,details);
    list.appendChild(card);
   });
 
  }catch(e){
-
-  $("equipmentSummaryInfo").textContent=
-   "Unable to load summary: "+e.message;
+  $("equipmentSummaryInfo").textContent="Unable to load summary: "+e.message;
  }
 }
 window.loadEquipmentSummary=loadEquipmentSummary;
 
-
 /* DEFAULT DATE */
 
 const today=new Date().toLocaleDateString("en-CA");
-
 $("shiftDate").value=today;
 $("staffDate").value=today;
 $("eqDate").value=today;
