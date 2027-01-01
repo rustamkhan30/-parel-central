@@ -88,6 +88,13 @@ label{font-weight:bold;display:block;margin-top:10px}
  font-size:18px;font-weight:bold;padding:16px;
  margin-top:18px
 }
+.task-card{
+ background:#eef2f7;padding:14px;
+ border-radius:8px;margin:12px 0;
+ border-left:4px solid #e87524
+}
+.task-card h4{margin:5px 0 10px}
+.task-card p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 @media(max-width:350px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -117,7 +124,7 @@ label{font-weight:bold;display:block;margin-top:10px}
 <h2>Dashboard</h2>
 <div class="grid">
 <button class="card" onclick="openTodayPage()"><span>📝</span><b>Today Work</b></button>
-<button class="card" onclick="showPage('taskPage')"><span>📋</span><b>Task Allotted by Supervisor</b></button>
+<button class="card" onclick="openSupervisorPage()"><span>📋</span><b>Task Allotted by Supervisor</b></button>
 <button class="card" onclick="showPage('materialPage')"><span>📦</span><b>Material Required</b></button>
 <button class="card" onclick="openEquipmentPage()"><span>🔧</span><b>Equipment Replaced</b></button>
 <button class="card" onclick="showPage('attendancePage')"><span>👥</span><b>Attendance</b></button>
@@ -135,7 +142,6 @@ label{font-weight:bold;display:block;margin-top:10px}
 
 <div class="entry-section">
 <h3>1. Date & Shift Details</h3>
-
 <label>Work Date</label>
 <input type="date" id="shiftDate">
 
@@ -150,7 +156,6 @@ label{font-weight:bold;display:block;margin-top:10px}
 
 <div class="entry-section">
 <h3>2. Staff in Shift</h3>
-
 <label>Staff Name</label>
 <input id="staffName" placeholder="Enter Staff Name">
 
@@ -183,11 +188,9 @@ label{font-weight:bold;display:block;margin-top:10px}
 
 <div class="entry-section">
 <h3>3. Work Entry</h3>
-
 <div class="info">
 <label>Work Date</label>
 <div id="workDateDisplay">Not selected</div>
-
 <label>Shift</label>
 <div id="workShiftDisplay">Not selected</div>
 </div>
@@ -196,9 +199,7 @@ label{font-weight:bold;display:block;margin-top:10px}
 <textarea id="workDetails" placeholder="Enter today's work details here..."></textarea>
 </div>
 
-<button class="save-all" id="saveTodayBtn" onclick="saveTodayWork()">
-SAVE TODAY WORK
-</button>
+<button class="save-all" id="saveTodayBtn" onclick="saveTodayWork()">SAVE TODAY WORK</button>
 <p id="todayStatus" class="status"></p>
 </div>
 
@@ -220,9 +221,54 @@ SAVE TODAY WORK
 </div>
 </div>
 
+<!-- SUPERVISOR MODULE -->
+
 <div id="taskPage" class="page hidden">
 <button class="back" onclick="showPage('homePage')">← Back</button>
-<div class="panel"><h3>Task Allotted by Supervisor</h3><p>Coming soon.</p></div>
+
+<div class="panel">
+<h3>Supervisor Module</h3>
+
+<label>Supervisor Name</label>
+<input id="supervisorName" placeholder="Enter Supervisor Name">
+
+<label>Allotted To</label>
+<select id="allottedTo">
+<option value="">Select Allotted To</option>
+<option value="Evening Shift">Evening Shift</option>
+<option value="Morning Shift">Morning Shift</option>
+<option value="Night Shift">Night Shift</option>
+<option value="NZ Section Incharge">NZ Section Incharge</option>
+<option value="SZ Section Incharge">SZ Section Incharge</option>
+<option value="CZ Section Incharge">CZ Section Incharge</option>
+</select>
+
+<label>Task Details</label>
+<textarea id="taskDetails" placeholder="Enter Task Details"></textarea>
+
+<label>Target Date</label>
+<input type="date" id="targetDate">
+
+<label>Task Status</label>
+<select id="newTaskStatus">
+<option value="Pending">Pending</option>
+<option value="In Progress">In Progress</option>
+<option value="Complete">Complete</option>
+</select>
+
+<button class="primary" id="saveTaskBtn" onclick="saveSupervisorTask()">SAVE TASK</button>
+<p id="taskSaveStatus" class="status"></p>
+</div>
+
+<div class="panel">
+<h3>Active Assigned Tasks</h3>
+<div id="activeTasksList">Loading tasks...</div>
+</div>
+
+<div class="panel">
+<h3>Previous Assigned Tasks</h3>
+<div id="previousTasksList">Loading tasks...</div>
+</div>
 </div>
 
 <div id="materialPage" class="page hidden">
@@ -268,9 +314,7 @@ SAVE TODAY WORK
 
 <div id="equipmentFields"></div>
 
-<button class="primary" onclick="saveEquipmentReplacement()">
-SAVE EQUIPMENT REPLACEMENT
-</button>
+<button class="primary" onclick="saveEquipmentReplacement()">SAVE EQUIPMENT REPLACEMENT</button>
 <p id="equipmentStatus" class="status"></p>
 
 <h3>Saved Equipment Records</h3>
@@ -358,7 +402,16 @@ let loadingTodayRecord=false;
 
 const $=id=>document.getElementById(id);
 const shiftId=(date,shift)=>date+"_"+shift;
-const today=new Date().toLocaleDateString("en-CA");
+
+function localDateString(){
+ const d=new Date();
+ const year=d.getFullYear();
+ const month=String(d.getMonth()+1).padStart(2,"0");
+ const day=String(d.getDate()).padStart(2,"0");
+ return year+"-"+month+"-"+day;
+}
+
+const today=localDateString();
 
 /* PAGE NAVIGATION */
 
@@ -402,6 +455,226 @@ $("loginBtn").addEventListener("click",async()=>{
 
 $("logoutBtn").addEventListener("click",async()=>signOut(auth));
 
+/* SUPERVISOR TASK MODULE */
+
+function openSupervisorPage(){
+ showPage("taskPage");
+ $("taskSaveStatus").textContent="";
+ loadSupervisorTasks();
+}
+window.openSupervisorPage=openSupervisorPage;
+
+async function saveSupervisorTask(){
+ const supervisorName=$("supervisorName").value.trim();
+ const allottedTo=$("allottedTo").value;
+ const taskDetails=$("taskDetails").value.trim();
+ const targetDate=$("targetDate").value;
+ const status=$("newTaskStatus").value;
+
+ if(!supervisorName){
+  alert("Please enter Supervisor Name.");
+  $("supervisorName").focus();
+  return;
+ }
+ if(!allottedTo){
+  alert("Please select Allotted To.");
+  $("allottedTo").focus();
+  return;
+ }
+ if(!taskDetails){
+  alert("Please enter Task Details.");
+  $("taskDetails").focus();
+  return;
+ }
+ if(!targetDate){
+  alert("Please select Target Date.");
+  $("targetDate").focus();
+  return;
+ }
+
+ const btn=$("saveTaskBtn");
+ btn.disabled=true;
+ btn.textContent="SAVING...";
+
+ try{
+  const taskRef=doc(collection(db,"supervisorTasks"));
+
+  await setDoc(taskRef,{
+   supervisorName,
+   allottedTo,
+   taskDetails,
+   targetDate,
+   status,
+   createdAt:serverTimestamp(),
+   completedDate:status==="Complete"?localDateString():null
+  });
+
+  $("taskSaveStatus").textContent="Task saved successfully.";
+
+  $("supervisorName").value="";
+  $("allottedTo").value="";
+  $("taskDetails").value="";
+  $("targetDate").value="";
+  $("newTaskStatus").value="Pending";
+
+  await loadSupervisorTasks();
+
+ }catch(e){
+  $("taskSaveStatus").textContent="Error saving task: "+e.message;
+ }finally{
+  btn.disabled=false;
+  btn.textContent="SAVE TASK";
+ }
+}
+window.saveSupervisorTask=saveSupervisorTask;
+
+async function loadSupervisorTasks(){
+ const activeList=$("activeTasksList");
+ const previousList=$("previousTasksList");
+
+ activeList.textContent="Loading tasks...";
+ previousList.textContent="Loading tasks...";
+
+ try{
+  const snap=await getDocs(collection(db,"supervisorTasks"));
+  const tasks=[];
+
+  snap.forEach(item=>{
+   tasks.push({id:item.id,...item.data()});
+  });
+
+  tasks.sort((a,b)=>{
+   const dateA=a.createdAt?.toMillis?a.createdAt.toMillis():0;
+   const dateB=b.createdAt?.toMillis?b.createdAt.toMillis():0;
+   return dateB-dateA;
+  });
+
+  activeList.replaceChildren();
+  previousList.replaceChildren();
+
+  const activeTasks=tasks.filter(t=>t.status!=="Complete");
+  const previousTasks=tasks.filter(t=>t.status==="Complete");
+
+  if(!activeTasks.length){
+   activeList.textContent="No active assigned tasks.";
+  }else{
+   activeTasks.forEach(task=>{
+    const card=document.createElement("div");
+    card.className="task-card";
+
+    const heading=document.createElement("h4");
+    heading.textContent="Task Details";
+
+    const supervisor=document.createElement("p");
+    supervisor.textContent="Supervisor Name: "+(task.supervisorName||"");
+
+    const allotted=document.createElement("p");
+    allotted.textContent="Allotted To: "+(task.allottedTo||"");
+
+    const details=document.createElement("p");
+    details.textContent="Task: "+(task.taskDetails||"");
+
+    const target=document.createElement("p");
+    target.textContent="Target Date: "+(task.targetDate||"");
+
+    const statusLabel=document.createElement("label");
+    statusLabel.textContent="Task Status";
+
+    const statusSelect=document.createElement("select");
+
+    ["Pending","In Progress","Complete"].forEach(value=>{
+     const option=document.createElement("option");
+     option.value=value;
+     option.textContent=value;
+     statusSelect.appendChild(option);
+    });
+
+    statusSelect.value=task.status||"Pending";
+
+    statusSelect.addEventListener("change",async()=>{
+     const newStatus=statusSelect.value;
+     statusSelect.disabled=true;
+
+     try{
+      await updateSupervisorTaskStatus(task.id,newStatus);
+     }catch(e){
+      alert("Unable to update task: "+e.message);
+      loadSupervisorTasks();
+     }finally{
+      statusSelect.disabled=false;
+     }
+    });
+
+    card.append(
+     heading,supervisor,allotted,details,target,
+     statusLabel,statusSelect
+    );
+
+    activeList.appendChild(card);
+   });
+  }
+
+  if(!previousTasks.length){
+   previousList.textContent="No completed tasks yet.";
+  }else{
+   previousTasks.forEach(task=>{
+    const card=document.createElement("div");
+    card.className="task-card";
+
+    const heading=document.createElement("h4");
+    heading.textContent="Completed Task";
+
+    const supervisor=document.createElement("p");
+    supervisor.textContent="Supervisor Name: "+(task.supervisorName||"");
+
+    const allotted=document.createElement("p");
+    allotted.textContent="Allotted To: "+(task.allottedTo||"");
+
+    const details=document.createElement("p");
+    details.textContent="Task: "+(task.taskDetails||"");
+
+    const target=document.createElement("p");
+    target.textContent="Target Date: "+(task.targetDate||"");
+
+    const status=document.createElement("p");
+    status.textContent="Task Status: Complete";
+
+    const completed=document.createElement("p");
+    completed.textContent="Completion Date: "+(task.completedDate||"Not available");
+
+    card.append(
+     heading,supervisor,allotted,details,target,status,completed
+    );
+
+    previousList.appendChild(card);
+   });
+  }
+
+ }catch(e){
+  activeList.textContent="Unable to load tasks: "+e.message;
+  previousList.textContent="Unable to load tasks.";
+ }
+}
+window.loadSupervisorTasks=loadSupervisorTasks;
+
+async function updateSupervisorTaskStatus(taskId,newStatus){
+ if(!["Pending","In Progress","Complete"].includes(newStatus)){
+  throw new Error("Invalid task status.");
+ }
+
+ const taskRef=doc(db,"supervisorTasks",taskId);
+
+ const updateData={
+  status:newStatus,
+  updatedAt:serverTimestamp(),
+  completedDate:newStatus==="Complete"?localDateString():null
+ };
+
+ await setDoc(taskRef,updateData,{merge:true});
+ await loadSupervisorTasks();
+}
+window.updateSupervisorTaskStatus=updateSupervisorTaskStatus;
+
 /* TODAY WORK PAGE */
 
 function updateWorkDisplay(){
@@ -411,14 +684,11 @@ function updateWorkDisplay(){
 
 async function openTodayPage(){
  showPage("todayPage");
-
  if(!$("shiftDate").value){
   $("shiftDate").value=today;
  }
-
  updateWorkDisplay();
  $("todayStatus").textContent="";
-
  await loadTodayWork();
 }
 window.openTodayPage=openTodayPage;
@@ -501,7 +771,6 @@ function addStaff(){
   alert("Enter staff name.");
   return;
  }
-
  if(!designation){
   alert("Select designation.");
   return;
@@ -568,7 +837,6 @@ async function saveTodayWork(){
   $("shiftDate").focus();
   return;
  }
-
  if(!shift){
   alert("Please select Shift.");
   $("shiftName").focus();
@@ -580,7 +848,6 @@ async function saveTodayWork(){
 
  if(contractor==="Yes"){
   count=Number($("contractorCount").value);
-
   if(!Number.isInteger(count)||count<1){
    alert("Enter valid contractor labour number.");
    $("contractorCount").focus();
@@ -641,7 +908,6 @@ async function loadRecords(){
   const records=[];
 
   snap.forEach(item=>records.push({id:item.id,...item.data()}));
-
   records.sort((a,b)=>(b.workDate||"").localeCompare(a.workDate||""));
 
   const list=$("recordsList");
@@ -840,12 +1106,8 @@ async function loadMonthlyWorkSummary(){
     details.textContent=record.workDetails;
 
     shiftBox.append(
-     shiftHeading,
-     staffHeading,
-     staffDetails,
-     contractorDetails,
-     workHeading,
-     details
+     shiftHeading,staffHeading,staffDetails,
+     contractorDetails,workHeading,details
     );
 
     dateCard.appendChild(shiftBox);
