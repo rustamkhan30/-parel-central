@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -52,11 +51,6 @@ label{font-weight:bold;display:block;margin-top:10px}
 .task-card{background:#eef2f7;padding:14px;border-radius:8px;margin:12px 0;border-left:4px solid #e87524}
 .task-card h4{margin:5px 0 10px}
 .task-card p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
-.date-card{background:#eef2f7;padding:14px;border-radius:8px;margin:14px 0}
-.date-card>h3{border-bottom:3px solid #e87524;padding-bottom:10px;margin:5px 0 14px}
-.date-entry{background:white;border-radius:8px;padding:12px;margin:10px 0}
-.date-entry h4{margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid #e87524}
-.date-entry .record{margin:8px 0}
 @media(max-width:350px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -157,6 +151,7 @@ label{font-weight:bold;display:block;margin-top:10px}
 <h3>Supervisor Module</h3>
 <label>Supervisor Name</label>
 <input id="supervisorName" placeholder="Enter Supervisor Name">
+
 <label>Allotted To</label>
 <select id="allottedTo">
 <option value="">Select Allotted To</option>
@@ -167,21 +162,27 @@ label{font-weight:bold;display:block;margin-top:10px}
 <option>SZ Section Incharge</option>
 <option>CZ Section Incharge</option>
 </select>
+
 <label>Task Details</label>
 <textarea id="taskDetails" placeholder="Enter Task Details"></textarea>
+
 <label>Remarks</label>
 <textarea id="taskRemarks" placeholder="Enter Remarks"></textarea>
+
 <label>Target Date</label>
 <input type="date" id="targetDate">
+
 <label>Task Status</label>
 <select id="newTaskStatus">
 <option value="Pending">Pending</option>
 <option value="In Progress">In Progress</option>
 <option value="Complete">Complete</option>
 </select>
+
 <button class="primary" id="saveTaskBtn" onclick="saveSupervisorTask()">SAVE TASK</button>
 <p id="taskSaveStatus" class="status"></p>
 </div>
+
 <div class="panel">
 <h3>Active Assigned Tasks</h3>
 <div id="activeTasksList">Loading tasks...</div>
@@ -260,7 +261,7 @@ import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "htt
 import {getFirestore,doc,setDoc,getDoc,collection,getDocs,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig={
-apiKey:"AIzaSyCWMtEQfk8PKQQ3shB914z2b3_kUJ9hC6DQ",
+apiKey:"AIzaSyCWMtEQfk8PKQ3shB914z2b3_kUJ9hC6DQ",
 authDomain:"parel-central.firebaseapp.com",
 projectId:"parel-central",
 storageBucket:"parel-central.firebasestorage.app",
@@ -373,6 +374,7 @@ window.saveSupervisorTask=saveSupervisorTask;
 
 async function updateSupervisorTaskStatus(taskId,newStatus,selectElement){
 if(!["Pending","In Progress","Complete"].includes(newStatus))return;
+
 if(newStatus==="Complete"){
 const confirmed=confirm("Are you sure you want to mark this task as Complete?");
 if(!confirmed){
@@ -380,6 +382,7 @@ await loadSupervisorTasks();
 return;
 }
 }
+
 if(selectElement)selectElement.disabled=true;
 try{
 const taskRef=doc(db,"supervisorTasks",taskId);
@@ -401,24 +404,30 @@ const activeList=$("activeTasksList");
 const previousList=$("previousTasksList");
 activeList.textContent="Loading tasks...";
 previousList.textContent="Loading tasks...";
+
 try{
 const snap=await getDocs(collection(db,"supervisorTasks"));
 const tasks=[];
 snap.forEach(item=>tasks.push({id:item.id,...item.data()}));
+
 tasks.sort((a,b)=>{
 const da=a.createdAt?.toMillis?a.createdAt.toMillis():0;
 const dbb=b.createdAt?.toMillis?b.createdAt.toMillis():0;
 return dbb-da;
 });
+
 activeList.replaceChildren();
 previousList.replaceChildren();
+
 const active=tasks.filter(t=>t.status==="Pending"||t.status==="In Progress"||!t.status);
 const completed=tasks.filter(t=>t.status==="Complete");
+
 function addTaskText(card,label,value){
 const p=document.createElement("p");
 p.textContent=label+": "+(value||"");
 card.appendChild(p);
 }
+
 if(!active.length)activeList.textContent="No active assigned tasks.";
 active.forEach(task=>{
 const card=document.createElement("div");
@@ -426,11 +435,13 @@ card.className="task-card";
 const heading=document.createElement("h4");
 heading.textContent="Assigned Task";
 card.appendChild(heading);
+
 addTaskText(card,"Supervisor Name",task.supervisorName);
 addTaskText(card,"Allotted To",task.allottedTo);
 addTaskText(card,"Task Details",task.taskDetails);
 addTaskText(card,"Remarks",task.remarks);
 addTaskText(card,"Target Date",task.targetDate);
+
 const label=document.createElement("label");
 label.textContent="Task Status";
 const select=document.createElement("select");
@@ -447,6 +458,7 @@ updateSupervisorTaskStatus(task.id,select.value,select);
 card.append(label,select);
 activeList.appendChild(card);
 });
+
 if(!completed.length)previousList.textContent="No completed tasks yet.";
 completed.forEach(task=>{
 const card=document.createElement("div");
@@ -580,80 +592,30 @@ finally{btn.disabled=false;btn.textContent="SAVE TODAY WORK";}
 }
 window.saveTodayWork=saveTodayWork;
 
-/* VIEW AND EDIT RECORDS - DATE GROUPING */
+/* VIEW AND EDIT RECORDS */
 function openRecords(){showPage("recordsPage");loadRecords();}
 window.openRecords=openRecords;
-
 async function loadRecords(){
 $("recordsList").textContent="Loading records...";
-$("recordsStatus").textContent="";
 try{
 const snap=await getDocs(collection(db,"shiftDetails"));
 const records=[];
 snap.forEach(item=>records.push({id:item.id,...item.data()}));
 records.sort((a,b)=>(b.workDate||"").localeCompare(a.workDate||""));
-const list=$("recordsList");
-list.replaceChildren();
-if(!records.length){
-list.textContent="No saved records found.";
-$("recordsStatus").textContent="0 record(s) found.";
-return;
-}
-
-/* Same date records are grouped together */
-const grouped={};
+const list=$("recordsList");list.replaceChildren();
+if(!records.length){list.textContent="No saved records found.";return;}
 records.forEach(record=>{
-const date=record.workDate||"No date";
-if(!grouped[date])grouped[date]=[];
-grouped[date].push(record);
-});
-
-const shiftOrder={Morning:1,Evening:2,Night:3};
-
-Object.keys(grouped).sort((a,b)=>b.localeCompare(a)).forEach(date=>{
-const dateCard=document.createElement("div");
-dateCard.className="date-card";
-
-const dateHeading=document.createElement("h3");
-dateHeading.textContent="Date: "+date;
-dateCard.appendChild(dateHeading);
-
-grouped[date].sort((a,b)=>(shiftOrder[a.shift]||9)-(shiftOrder[b.shift]||9));
-
-grouped[date].forEach(record=>{
-const entry=document.createElement("div");
-entry.className="date-entry";
-
-const heading=document.createElement("h4");
-heading.textContent=(record.shift||"No Shift")+" Shift";
-entry.appendChild(heading);
-
-const info=document.createElement("div");
-info.className="work-details";
-info.textContent=
-"Staff: "+(record.staff?.length||0)+
-"\nWork: "+(record.workDetails?"Saved":"Not entered");
-
-const btn=document.createElement("button");
-btn.className="edit";
-btn.textContent="Edit";
+const item=document.createElement("div");item.className="record";
+const info=document.createElement("span");
+info.textContent=(record.workDate||"No date")+" | "+(record.shift||"No shift")+" | Staff: "+(record.staff?.length||0)+" | Work: "+(record.workDetails?"Saved":"Not entered");
+const btn=document.createElement("button");btn.className="edit";btn.textContent="Edit";
 btn.addEventListener("click",()=>editRecord(record));
-
-entry.append(info,btn);
-dateCard.appendChild(entry);
+item.append(info,btn);list.appendChild(item);
 });
-
-list.appendChild(dateCard);
-});
-
 $("recordsStatus").textContent=records.length+" record(s) found.";
-}catch(e){
-$("recordsList").textContent="Unable to load records.";
-$("recordsStatus").textContent="Error: "+e.message;
-}
+}catch(e){$("recordsList").textContent="Unable to load records.";$("recordsStatus").textContent="Error: "+e.message;}
 }
 window.loadRecords=loadRecords;
-
 function editRecord(record){
 currentRecordId=record.id;
 $("shiftDate").value=record.workDate||"";
@@ -738,7 +700,6 @@ $("eqEmployee").value="";$("eqCategory").value="";$("equipmentFields").innerHTML
 $("equipmentStatus").textContent="";showPage("equipmentPage");loadEquipmentRecords();
 }
 window.openEquipmentPage=openEquipmentPage;
-
 function equipmentInput(label,id,placeholder="Enter "+label){return `<label>${label}</label><input id="${id}" placeholder="${placeholder}">`;}
 function equipmentDetailsGroup(title,prefix){return `<h3 class="section-title">${title}</h3>${equipmentInput("Serial Number",prefix+"Serial")}${equipmentInput("MFD",prefix+"MFD")}${equipmentInput("Make",prefix+"Make")}`;}
 
@@ -818,71 +779,28 @@ text+="\nRemarks: "+(r.pointRemarks||"");
 }
 return text;
 }
-
-/* SAVED EQUIPMENT RECORDS - DATE GROUPING */
 async function loadEquipmentRecords(){
-const list=$("equipmentRecords");
-list.textContent="Loading records...";
+const list=$("equipmentRecords");list.textContent="Loading records...";
 try{
 const snap=await getDocs(collection(db,"equipmentReplaced"));
-const records=[];
-snap.forEach(item=>records.push({id:item.id,...item.data()}));
-
+const records=[];snap.forEach(item=>records.push({id:item.id,...item.data()}));
 records.sort((a,b)=>(b.replacementDate||"").localeCompare(a.replacementDate||""));
 list.replaceChildren();
-
-if(!records.length){
-list.textContent="No equipment records found.";
-return;
-}
-
-/* Group all equipment entries by replacement date */
-const grouped={};
-records.forEach(record=>{
-const date=record.replacementDate||"No date";
-if(!grouped[date])grouped[date]=[];
-grouped[date].push(record);
+if(!records.length){list.textContent="No equipment records found.";return;}
+records.forEach((record,index)=>{
+const card=document.createElement("div");card.className="work-card";
+const heading=document.createElement("h3");heading.textContent=(index+1)+". "+record.category+" | "+(record.replacementDate||"");
+const details=document.createElement("div");details.className="work-details";details.textContent=equipmentRecordText(record);
+card.append(heading,details);list.appendChild(card);
 });
-
-Object.keys(grouped).sort((a,b)=>b.localeCompare(a)).forEach(date=>{
-const dateCard=document.createElement("div");
-dateCard.className="date-card";
-
-const dateHeading=document.createElement("h3");
-dateHeading.textContent="Date: "+date;
-dateCard.appendChild(dateHeading);
-
-grouped[date].forEach((record,index)=>{
-const entry=document.createElement("div");
-entry.className="date-entry";
-
-const heading=document.createElement("h4");
-heading.textContent=(index+1)+". "+record.category;
-entry.appendChild(heading);
-
-const details=document.createElement("div");
-details.className="work-details";
-details.textContent=equipmentRecordText(record);
-
-entry.appendChild(details);
-dateCard.appendChild(entry);
-});
-
-list.appendChild(dateCard);
-});
-}catch(e){
-list.textContent="Unable to load records: "+e.message;
-}
+}catch(e){list.textContent="Unable to load records: "+e.message;}
 }
 window.loadEquipmentRecords=loadEquipmentRecords;
 
 /* EQUIPMENT MONTHLY SUMMARY */
 const eqYear=$("equipmentSummaryYear");
 const eqCurrentYear=new Date().getFullYear();
-for(let y=eqCurrentYear;y>=eqCurrentYear-5;y--){
-const option=document.createElement("option");
-option.value=y;option.textContent=y;eqYear.appendChild(option);
-}
+for(let y=eqCurrentYear;y>=eqCurrentYear-5;y--){const option=document.createElement("option");option.value=y;option.textContent=y;eqYear.appendChild(option);}
 let equipmentSelectedMonth=null;
 months.forEach((month,index)=>{
 const btn=document.createElement("button");btn.textContent=month;
