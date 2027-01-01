@@ -660,39 +660,99 @@ yearSelect.addEventListener("change",()=>{
  if(selectedMonth)loadMonthlyWorkSummary();
 });
 
+/* UPDATED MONTHLY WORK SUMMARY WITH STAFF DETAILS */
+
 async function loadMonthlyWorkSummary(){
  if(!selectedMonth)return;
+
  const year=yearSelect.value;
  const monthName=months[Number(selectedMonth)-1];
+
  $("workSummaryInfo").textContent="Loading "+monthName+" "+year+"...";
  $("workSummaryList").replaceChildren();
+
  try{
   const snap=await getDocs(collection(db,"shiftDetails"));
   const records=[];
+
   snap.forEach(item=>{
    const data=item.data();
-   if(data.workDate&&data.workDate.startsWith(year+"-"+selectedMonth)&&
-      typeof data.workDetails==="string"&&data.workDetails.trim()!==""){
+
+   if(data.workDate &&
+      data.workDate.startsWith(year+"-"+selectedMonth) &&
+      typeof data.workDetails==="string" &&
+      data.workDetails.trim()!==""){
     records.push({...data,id:item.id});
    }
   });
+
   records.sort((a,b)=>(b.workDate||"").localeCompare(a.workDate||""));
-  $("workSummaryInfo").textContent=monthName+" "+year+" | Total Work Entries: "+records.length;
+
+  $("workSummaryInfo").textContent=
+   monthName+" "+year+" | Total Work Entries: "+records.length;
+
   const list=$("workSummaryList");
-  if(!records.length){list.textContent="No work entries found for this month.";return;}
+
+  if(!records.length){
+   list.textContent="No work entries found for this month.";
+   return;
+  }
+
   records.forEach((record,index)=>{
    const card=document.createElement("div");
    card.className="work-card";
+
    const heading=document.createElement("h3");
    heading.textContent=(index+1)+". "+record.workDate+" | "+record.shift;
+
+   const staffHeading=document.createElement("h4");
+   staffHeading.textContent="Staff Details:";
+
+   const staffDetails=document.createElement("div");
+   staffDetails.className="work-details";
+
+   if(Array.isArray(record.staff) && record.staff.length){
+    staffDetails.textContent=record.staff.map((person,i)=>
+     (i+1)+". "+(person.name||"")+
+     " - "+(person.designation||"")
+    ).join("\n");
+   }else{
+    staffDetails.textContent="No staff details available.";
+   }
+
+   const contractorDetails=document.createElement("div");
+   contractorDetails.className="work-details";
+
+   if(record.contractor==="Yes"){
+    contractorDetails.textContent=
+     "Contractor Labour: Yes\nNumber of Labour: "+
+     (record.contractorCount||0);
+   }else{
+    contractorDetails.textContent="Contractor Labour: No";
+   }
+
+   const workHeading=document.createElement("h4");
+   workHeading.textContent="Work Details:";
+
    const details=document.createElement("div");
    details.className="work-details";
    details.textContent=record.workDetails;
-   card.append(heading,details);
+
+   card.append(
+    heading,
+    staffHeading,
+    staffDetails,
+    contractorDetails,
+    workHeading,
+    details
+   );
+
    list.appendChild(card);
   });
+
  }catch(error){
-  $("workSummaryInfo").textContent="Unable to load summary: "+error.message;
+  $("workSummaryInfo").textContent=
+   "Unable to load summary: "+error.message;
  }
 }
 window.loadMonthlyWorkSummary=loadMonthlyWorkSummary;
