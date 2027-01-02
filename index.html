@@ -970,4 +970,779 @@ $("materialStatus").textContent="Material Demand updated successfully.";
 alert("Material Demand updated successfully.");
 }else{
 const materialRef=doc(collection(db,"materialDemands"));
-await setDoc(materialRef,{...recordData,
+await setDoc(materialRef,{...recordData,createdAt:serverTimestamp()});
+$("materialStatus").textContent="Material Demand saved successfully.";
+alert("Material Demand saved successfully.");
+}
+resetMaterialForm();
+await loadMaterialRecords();
+}catch(e){
+$("materialStatus").textContent="Error saving Material Demand: "+e.message;
+alert("Unable to save Material Demand: "+e.message);
+}finally{
+btn.disabled=false;
+btn.textContent="SAVE MATERIAL DEMAND";
+}
+}
+window.saveMaterialDemand=saveMaterialDemand;
+
+function editMaterialDemand(record){
+editingMaterialId=record.id;
+$("demandDate").value=record.demandDate||"";
+$("demandShift").value=record.shift||"";
+$("demandEmployee").value=record.employeeName||"";
+$("demandPurpose").value=record.purpose||"";
+$("demandRemarks").value=record.remarks||"";
+$("materialItems").replaceChildren();materialItemCount=0;
+if(Array.isArray(record.materials)&&record.materials.length){
+record.materials.forEach(m=>addMaterialItem(m));
+}else addMaterialItem();
+$("saveMaterialBtn").textContent="UPDATE MATERIAL DEMAND";
+$("cancelMaterialEditBtn").classList.remove("hidden");
+$("materialStatus").textContent="Editing saved Material Demand. Make changes and press Update.";
+showPage("materialPage");
+window.scrollTo(0,0);
+}
+window.editMaterialDemand=editMaterialDemand;
+
+function materialRecordText(record){
+let text="Shift: "+(record.shift||"")+"\nEmployee Name: "+(record.employeeName||"");
+text+="\n\nMaterial Details:";
+(record.materials||[]).forEach((m,index)=>{
+text+="\n"+(index+1)+". "+(m.name||"")+" | Quantity: "+(m.quantity??"")+" "+(m.unit||"");
+});
+text+="\n\nPurpose / Work Details: "+(record.purpose||"");
+text+="\n\nRemarks: "+(record.remarks||"");
+return text;
+}
+
+async function loadMaterialRecords(){
+const list=$("materialRecords");list.textContent="Loading Material Demands...";
+try{
+const snap=await getDocs(collection(db,"materialDemands"));
+const records=[];snap.forEach(item=>records.push({id:item.id,...item.data()}));
+records.sort((a,b)=>(b.demandDate||"").localeCompare(a.demandDate||""));
+list.replaceChildren();
+if(!records.length){list.textContent="No Material Demands found.";return;}
+const grouped={};
+records.forEach(r=>{const date=r.demandDate||"No Date";if(!grouped[date])grouped[date]=[];grouped[date].push(r);});
+Object.keys(grouped).sort((a,b)=>b.localeCompare(a)).forEach(date=>{
+const group=document.createElement("div");group.className="date-group";
+const content=document.createElement("div");content.className="group-content hidden";
+const heading=document.createElement("button");heading.type="button";heading.className="summary-date-btn";
+function updateHeading(){heading.textContent="📅 "+date+" | Total Demands: "+grouped[date].length+(content.classList.contains("hidden")?" ▼":" ▲");}
+updateHeading();heading.addEventListener("click",()=>{content.classList.toggle("hidden");updateHeading();});
+grouped[date].forEach((record,index)=>{
+const box=document.createElement("div");box.className="info";
+const title=document.createElement("h3");title.textContent="Demand "+(index+1)+" | "+(record.shift||"");
+const details=document.createElement("div");details.className="work-details";details.textContent=materialRecordText(record);
+const editBtn=document.createElement("button");editBtn.type="button";editBtn.className="edit";editBtn.textContent="EDIT DEMAND";
+editBtn.addEventListener("click",()=>editMaterialDemand(record));
+box.append(title,details,editBtn);content.appendChild(box);
+});
+group.append(heading,content);list.appendChild(group);
+});
+}catch(e){list.textContent="Unable to load Material Demands: "+e.message;}
+}
+window.loadMaterialRecords=loadMaterialRecords;
+
+/* EQUIPMENT ENTRY */
+function openEquipmentPage(){
+cancelEquipmentEdit(false);
+$("eqDate").value=getToday();$("eqShift").value=$("shiftName").value||"";
+$("eqEmployee").value="";$("eqCategory").value="";$("equipmentFields").replaceChildren();
+$("equipmentStatus").textContent="";showPage("equipmentPage");loadEquipmentRecords();
+}
+window.openEquipmentPage=openEquipmentPage;
+
+function equipmentInput(label,id,placeholder="Enter "+label){
+return `<label for="${escapeAttr(id)}">${escapeAttr(label)}</label><input id="${escapeAttr(id)}" placeholder="${escapeAttr(placeholder)}">`;
+}
+function equipmentDetailsGroup(title,prefix){
+return `<h3 class="section-title">${escapeAttr(title)}</h3>${equipmentInput("Serial Number",prefix+"Serial")}${equipmentInput("MFD",prefix+"MFD")}${equipmentInput("Make",prefix+"Make")}`;
+}
+function renderEquipmentFields(){
+const category=$("eqCategory").value,box=$("equipmentFields");box.innerHTML="";
+if(category==="Charger"||category==="Battery")box.innerHTML=equipmentDetailsGroup("Old Equipment Details","old")+equipmentDetailsGroup("New Equipment Details","new");
+else if(category==="LED")box.innerHTML=`<label for="ledType">LED Type</label><input id="ledType" placeholder="Enter LED Type"><label for="signalName">Signal Name</label><input id="signalName" placeholder="Enter Signal Name">`+equipmentDetailsGroup("Old LED Details","old")+equipmentDetailsGroup("New LED Details","new");
+else if(category==="DAC Sensor")box.innerHTML=`<label for="dacType">DAC Sensor Type</label><input id="dacType" placeholder="Enter DAC Sensor Type">${equipmentInput("Old Serial Number","oldSerial")}${equipmentInput("New Serial Number","newSerial")}`;
+else if(category==="Points")box.innerHTML=`<label for="pointName">Name of Point</label><input id="pointName" placeholder="Enter Name of Point"><label for="pointItem">Items</label><select id="pointItem" onchange="renderPointItemFields()"><option value="">Select Item</option><option>Rodding</option><option>Trolley</option><option>Wiring Tree</option><option>Clutch</option><option>Motor</option></select><div id="pointItemFields"></div>`;
+}
+window.renderEquipmentFields=renderEquipmentFields;
+function renderPointItemFields(){
+const item=$("pointItem").value,box=$("pointItemFields");box.innerHTML="";
+if(item==="Rodding")box.innerHTML=`<label for="roddingType">Rodding Type</label><select id="roddingType"><option value="">Select Rodding Type</option><option>Lock</option><option>Detector</option><option>Spring</option></select><label for="pointRemarks">Remarks</label><textarea id="pointRemarks" placeholder="Enter Rodding remarks..."></textarea>`;
+else if(["Trolley","Wiring Tree","Clutch"].includes(item))box.innerHTML=`<label for="pointRemarks">Remarks</label><textarea id="pointRemarks" placeholder="Enter ${escapeAttr(item)} remarks..."></textarea>`;
+else if(item==="Motor")box.innerHTML=`<h3 class="section-title">Old Motor Details</h3>${equipmentInput("MFD","pointOldMFD")}${equipmentInput("SR No.","pointOldSRNo")}${equipmentInput("Company","pointOldCompany")}<h3 class="section-title">New Motor Details</h3>${equipmentInput("MFD","pointNewMFD")}${equipmentInput("SR No.","pointNewSRNo")}${equipmentInput("Company","pointNewCompany")}<label for="pointRemarks">Remarks</label><textarea id="pointRemarks" placeholder="Enter Motor remarks..."></textarea>`;
+}
+window.renderPointItemFields=renderPointItemFields;
+
+function fillEquipmentForm(r){
+$("eqDate").value=r.replacementDate||"";
+$("eqShift").value=r.shift||"";
+$("eqEmployee").value=r.employeeName||"";
+$("eqCategory").value=r.category||"";
+renderEquipmentFields();
+
+if(["Charger","Battery","LED"].includes(r.category)){
+if(r.category==="LED"){
+$("ledType").value=r.ledType||"";
+$("signalName").value=r.signalName||"";
+}
+$("oldSerial").value=r.old?.serial||"";
+$("oldMFD").value=r.old?.mfd||"";
+$("oldMake").value=r.old?.make||"";
+$("newSerial").value=r.new?.serial||"";
+$("newMFD").value=r.new?.mfd||"";
+$("newMake").value=r.new?.make||"";
+}else if(r.category==="DAC Sensor"){
+$("dacType").value=r.dacType||"";
+$("oldSerial").value=r.oldSerial||"";
+$("newSerial").value=r.newSerial||"";
+}else if(r.category==="Points"){
+$("pointName").value=r.pointName||"";
+$("pointItem").value=r.pointItem||"";
+renderPointItemFields();
+if(r.pointItem==="Rodding")$("roddingType").value=r.roddingType||r.rodding||"";
+if(r.pointItem==="Motor"){
+$("pointOldMFD").value=r.oldMotor?.mfd||"";
+$("pointOldSRNo").value=r.oldMotor?.srNo||"";
+$("pointOldCompany").value=r.oldMotor?.company||"";
+$("pointNewMFD").value=r.newMotor?.mfd||"";
+$("pointNewSRNo").value=r.newMotor?.srNo||"";
+$("pointNewCompany").value=r.newMotor?.company||"";
+}
+if($("pointRemarks"))$("pointRemarks").value=r.pointRemarks||"";
+}
+}
+
+function editEquipmentReplacement(record){
+editingEquipmentId=record.id;
+fillEquipmentForm(record);
+$("saveEquipmentBtn").textContent="UPDATE EQUIPMENT REPLACEMENT";
+$("cancelEquipmentEditBtn").classList.remove("hidden");
+$("equipmentStatus").textContent="Editing saved Equipment Record. Make changes and press Update.";
+showPage("equipmentPage");
+window.scrollTo(0,0);
+}
+window.editEquipmentReplacement=editEquipmentReplacement;
+
+function cancelEquipmentEdit(showMessage=true){
+editingEquipmentId=null;
+$("saveEquipmentBtn").textContent="SAVE EQUIPMENT REPLACEMENT";
+$("cancelEquipmentEditBtn").classList.add("hidden");
+$("eqDate").value=getToday();
+$("eqShift").value=$("shiftName").value||"";
+$("eqEmployee").value="";
+$("eqCategory").value="";
+$("equipmentFields").replaceChildren();
+if(showMessage)$("equipmentStatus").textContent="Edit cancelled. New Equipment entry.";
+}
+window.cancelEquipmentEdit=cancelEquipmentEdit;
+
+async function saveEquipmentReplacement(){
+const date=$("eqDate").value,shift=$("eqShift").value,employee=$("eqEmployee").value.trim(),category=$("eqCategory").value;
+if(!date||!shift||!employee||!category){alert("Please fill Date, Shift, Employee Name and Equipment.");return;}
+const data={replacementDate:date,shift,employeeName:employee,category};
+function val(id){return $(id)?.value.trim()||"";}
+if(category==="Charger"||category==="Battery"){
+data.old={serial:val("oldSerial"),mfd:val("oldMFD"),make:val("oldMake")};
+data.new={serial:val("newSerial"),mfd:val("newMFD"),make:val("newMake")};
+}else if(category==="LED"){
+data.ledType=val("ledType");data.signalName=val("signalName");
+data.old={serial:val("oldSerial"),mfd:val("oldMFD"),make:val("oldMake")};
+data.new={serial:val("newSerial"),mfd:val("newMFD"),make:val("newMake")};
+}else if(category==="DAC Sensor"){
+data.dacType=val("dacType");data.oldSerial=val("oldSerial");data.newSerial=val("newSerial");
+}else if(category==="Points"){
+data.pointName=val("pointName");data.pointItem=val("pointItem");data.pointRemarks=val("pointRemarks");
+if(!data.pointName||!data.pointItem){alert("Enter Point Name and select Items.");return;}
+if(data.pointItem==="Rodding"){data.roddingType=val("roddingType");if(!data.roddingType){alert("Please select Rodding Type.");return;}}
+if(data.pointItem==="Motor"){
+data.oldMotor={mfd:val("pointOldMFD"),srNo:val("pointOldSRNo"),company:val("pointOldCompany")};
+data.newMotor={mfd:val("pointNewMFD"),srNo:val("pointNewSRNo"),company:val("pointNewCompany")};
+}
+}
+const wasEditing=Boolean(editingEquipmentId);
+const btn=$("saveEquipmentBtn");
+btn.disabled=true;
+btn.textContent=wasEditing?"UPDATING...":"SAVING...";
+try{
+if(wasEditing){
+await setDoc(doc(db,"equipmentReplaced",editingEquipmentId),{...data,updatedAt:serverTimestamp()});
+$("equipmentStatus").textContent="Equipment replacement updated successfully.";
+alert("Equipment replacement updated successfully.");
+}else{
+await setDoc(doc(collection(db,"equipmentReplaced")),{...data,createdAt:serverTimestamp()});
+$("equipmentStatus").textContent="Equipment replacement saved successfully.";
+alert("Equipment replacement saved successfully.");
+}
+cancelEquipmentEdit(false);
+await loadEquipmentRecords();
+}catch(e){
+$("equipmentStatus").textContent="Error: "+e.message;
+alert("Unable to save Equipment Replacement: "+e.message);
+}finally{
+btn.disabled=false;
+btn.textContent="SAVE EQUIPMENT REPLACEMENT";
+}
+}
+window.saveEquipmentReplacement=saveEquipmentReplacement;
+
+function equipmentRecordText(r){
+let text="Shift: "+(r.shift||"")+"\nEmployee: "+(r.employeeName||"");
+if(r.category==="Charger"||r.category==="Battery"||r.category==="LED"){
+if(r.category==="LED")text+="\nLED Type: "+(r.ledType||"")+"\nSignal Name: "+(r.signalName||"");
+text+="\nOld Serial: "+(r.old?.serial||"")+"\nOld MFD: "+(r.old?.mfd||"")+"\nOld Make: "+(r.old?.make||"")+"\nNew Serial: "+(r.new?.serial||"")+"\nNew MFD: "+(r.new?.mfd||"")+"\nNew Make: "+(r.new?.make||"");
+}
+if(r.category==="DAC Sensor")text+="\nDAC Type: "+(r.dacType||"")+"\nOld Serial: "+(r.oldSerial||"")+"\nNew Serial: "+(r.newSerial||"");
+if(r.category==="Points"){
+const item=r.pointItem||"Rodding";
+text+="\nName of Point: "+(r.pointName||"")+"\nItem: "+item;
+if(item==="Rodding")text+="\nRodding Type: "+(r.roddingType||r.rodding||"");
+if(item==="Motor")text+="\nOld Motor MFD: "+(r.oldMotor?.mfd||"")+"\nOld Motor SR No.: "+(r.oldMotor?.srNo||"")+"\nOld Motor Company: "+(r.oldMotor?.company||"")+"\nNew Motor MFD: "+(r.newMotor?.mfd||"")+"\nNew Motor SR No.: "+(r.newMotor?.srNo||"")+"\nNew Motor Company: "+(r.newMotor?.company||"");
+text+="\nRemarks: "+(r.pointRemarks||"");
+}
+return text;
+}
+
+async function loadEquipmentRecords(){
+const list=$("equipmentRecords");list.textContent="Loading records...";
+try{
+const snap=await getDocs(collection(db,"equipmentReplaced"));
+const records=[];snap.forEach(item=>records.push({id:item.id,...item.data()}));
+records.sort((a,b)=>(b.replacementDate||"").localeCompare(a.replacementDate||"")||(a.category||"").localeCompare(b.category||""));
+list.replaceChildren();
+if(!records.length){list.textContent="No equipment records found.";return;}
+const grouped={};
+records.forEach(r=>{const date=r.replacementDate||"No Date";if(!grouped[date])grouped[date]=[];grouped[date].push(r);});
+Object.keys(grouped).sort((a,b)=>b.localeCompare(a)).forEach(date=>{
+const group=document.createElement("div");group.className="date-group";
+const content=document.createElement("div");content.className="group-content hidden";
+const heading=document.createElement("button");heading.type="button";heading.className="menu";
+function updateHeading(){heading.textContent="📅 "+date+" | Total Equipment: "+grouped[date].length+(content.classList.contains("hidden")?" ▼":" ▲");}
+updateHeading();heading.addEventListener("click",()=>{content.classList.toggle("hidden");updateHeading();});
+grouped[date].forEach((record,index)=>{
+const card=document.createElement("div");card.className="info";
+const title=document.createElement("h3");title.textContent=(index+1)+". "+record.category+" | "+(record.shift||"");
+const details=document.createElement("div");details.className="work-details";details.textContent=equipmentRecordText(record);
+const editBtn=document.createElement("button");editBtn.type="button";editBtn.className="edit";editBtn.textContent="EDIT EQUIPMENT";
+editBtn.addEventListener("click",()=>editEquipmentReplacement(record));
+card.append(title,details,editBtn);content.appendChild(card);
+});
+group.append(heading,content);list.appendChild(group);
+});
+}catch(e){list.textContent="Unable to load records: "+e.message;}
+}
+window.loadEquipmentRecords=loadEquipmentRecords;
+
+/* EQUIPMENT MONTHLY SUMMARY */
+const eqYear=$("equipmentSummaryYear"),eqCurrentYear=new Date().getFullYear();
+for(let y=eqCurrentYear;y>=eqCurrentYear-5;y--){const o=document.createElement("option");o.value=y;o.textContent=y;eqYear.appendChild(o);}
+let equipmentSelectedMonth=null;
+months.forEach((month,index)=>{
+const btn=document.createElement("button");btn.type="button";btn.textContent=month;
+btn.addEventListener("click",()=>{
+equipmentSelectedMonth=String(index+1).padStart(2,"0");
+document.querySelectorAll("#equipmentMonthButtons button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");loadEquipmentSummary();
+});
+$("equipmentMonthButtons").appendChild(btn);
+});
+function openEquipmentSummary(){showPage("equipmentSummaryPage");if(equipmentSelectedMonth)loadEquipmentSummary();}
+window.openEquipmentSummary=openEquipmentSummary;
+eqYear.addEventListener("change",()=>{if(equipmentSelectedMonth)loadEquipmentSummary();});
+
+async function loadEquipmentSummary(){
+if(!equipmentSelectedMonth)return;
+const year=eqYear.value,monthName=months[Number(equipmentSelectedMonth)-1];
+$("equipmentSummaryInfo").textContent="Loading "+monthName+" "+year+"...";
+$("equipmentSummaryList").replaceChildren();
+try{
+const snap=await getDocs(collection(db,"equipmentReplaced")),records=[];
+snap.forEach(item=>{const r=item.data();if(r.replacementDate?.startsWith(year+"-"+equipmentSelectedMonth))records.push({id:item.id,...r});});
+records.sort((a,b)=>(a.replacementDate||"").localeCompare(b.replacementDate||"")||(a.shift||"").localeCompare(b.shift||""));
+const counts={Charger:0,Battery:0,LED:0,"DAC Sensor":0,Points:0};
+const pointCounts={Rodding:0,Trolley:0,"Wiring Tree":0,Clutch:0,Motor:0};
+records.forEach(r=>{if(counts[r.category]!==undefined)counts[r.category]++;if(r.category==="Points"&&pointCounts[r.pointItem]!==undefined)pointCounts[r.pointItem]++;});
+$("equipmentSummaryInfo").textContent=monthName+" "+year+"\nTotal Equipment Replacements: "+records.length+"\nCharger: "+counts.Charger+" | Battery: "+counts.Battery+"\nLED: "+counts.LED+" | DAC Sensor: "+counts["DAC Sensor"]+"\nTotal Points: "+counts.Points+"\nRodding: "+pointCounts.Rodding+" | Trolley: "+pointCounts.Trolley+"\nWiring Tree: "+pointCounts["Wiring Tree"]+" | Clutch: "+pointCounts.Clutch+" | Motor: "+pointCounts.Motor;
+const list=$("equipmentSummaryList");
+if(!records.length){list.textContent="No equipment replacements found for this month.";return;}
+const grouped={};
+records.forEach(r=>{if(!grouped[r.replacementDate])grouped[r.replacementDate]=[];grouped[r.replacementDate].push(r);});
+Object.keys(grouped).sort((a,b)=>b.localeCompare(a)).forEach(date=>{
+const group=document.createElement("div");group.className="date-group";
+const content=document.createElement("div");content.className="group-content hidden";
+const heading=document.createElement("button");heading.type="button";heading.className="summary-date-btn";
+function updateHeading(){heading.textContent="📅 "+date+" | Total Equipment: "+grouped[date].length+(content.classList.contains("hidden")?" ▼":" ▲");}
+updateHeading();heading.addEventListener("click",()=>{content.classList.toggle("hidden");updateHeading();});
+grouped[date].forEach((r,index)=>{
+const box=document.createElement("div");box.className="info";
+const title=document.createElement("h3");title.textContent=(index+1)+". "+r.category+" | "+(r.shift||"");
+const details=document.createElement("div");details.className="work-details";details.textContent=equipmentRecordText(r);
+box.append(title,details);content.appendChild(box);
+});
+group.append(heading,content);list.appendChild(group);
+});
+}catch(e){$("equipmentSummaryInfo").textContent="Unable to load summary: "+e.message;}
+}
+window.loadEquipmentSummary=loadEquipmentSummary;
+
+/* MATERIAL MONTHLY SUMMARY */
+const materialYear=$("materialSummaryYear");
+const materialCurrentYear=new Date().getFullYear();
+for(let y=materialCurrentYear;y>=materialCurrentYear-5;y--){const option=document.createElement("option");option.value=y;option.textContent=y;materialYear.appendChild(option);}
+let materialSelectedMonth=null;
+months.forEach((month,index)=>{
+const btn=document.createElement("button");btn.type="button";btn.textContent=month;
+btn.addEventListener("click",()=>{
+materialSelectedMonth=String(index+1).padStart(2,"0");
+document.querySelectorAll("#materialMonthButtons button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");loadMaterialMonthlySummary();
+});
+$("materialMonthButtons").appendChild(btn);
+});
+function openMaterialSummary(){showPage("materialSummaryPage");if(materialSelectedMonth)loadMaterialMonthlySummary();}
+window.openMaterialSummary=openMaterialSummary;
+materialYear.addEventListener("change",()=>{if(materialSelectedMonth)loadMaterialMonthlySummary();});
+
+async function loadMaterialMonthlySummary(){
+if(!materialSelectedMonth)return;
+const year=materialYear.value,monthName=months[Number(materialSelectedMonth)-1];
+$("materialSummaryInfo").textContent="Loading "+monthName+" "+year+"...";
+$("materialSummaryList").replaceChildren();
+try{
+const snap=await getDocs(collection(db,"materialDemands")),records=[];
+snap.forEach(item=>{const r=item.data();if(r.demandDate?.startsWith(year+"-"+materialSelectedMonth))records.push({id:item.id,...r});});
+records.sort((a,b)=>(b.demandDate||"").localeCompare(a.demandDate||""));
+const totals={};let totalMaterialLines=0;
+records.forEach(record=>{
+(record.materials||[]).forEach(m=>{
+const name=(m.name||"").trim(),unit=m.unit||"";
+if(!name)return;
+const key=name.toLowerCase()+"|"+unit;
+if(!totals[key])totals[key]={name,unit,quantity:0,count:0};
+totals[key].quantity+=Number(m.quantity)||0;totals[key].count++;totalMaterialLines++;
+});
+});
+let summaryText=monthName+" "+year+"\nTotal Demand Entries: "+records.length+"\nTotal Material Lines: "+totalMaterialLines+"\n\nMaterial-wise Demand:";
+const totalList=Object.values(totals).sort((a,b)=>a.name.localeCompare(b.name));
+if(!totalList.length)summaryText+="\nNo material demand found.";
+else totalList.forEach(m=>{summaryText+="\n"+m.name+" — Total: "+m.quantity+" "+m.unit+" | Demands: "+m.count;});
+$("materialSummaryInfo").textContent=summaryText;
+const list=$("materialSummaryList");
+if(!records.length){list.textContent="No Material Demands found for this month.";return;}
+const grouped={};
+records.forEach(r=>{if(!grouped[r.demandDate])grouped[r.demandDate]=[];grouped[r.demandDate].push(r);});
+Object.keys(grouped).sort((a,b)=>b.localeCompare(a)).forEach(date=>{
+const group=document.createElement("div");group.className="date-group";
+const content=document.createElement("div");content.className="group-content hidden";
+const heading=document.createElement("button");heading.type="button";heading.className="summary-date-btn";
+function updateHeading(){heading.textContent="📅 "+date+" | Total Demands: "+grouped[date].length+(content.classList.contains("hidden")?" ▼":" ▲");}
+updateHeading();heading.addEventListener("click",()=>{content.classList.toggle("hidden");updateHeading();});
+grouped[date].forEach((record,index)=>{
+const box=document.createElement("div");box.className="info";
+const title=document.createElement("h3");title.textContent="Demand "+(index+1)+" | "+(record.shift||"");
+const details=document.createElement("div");details.className="work-details";details.textContent=materialRecordText(record);
+box.append(title,details);content.appendChild(box);
+});
+group.append(heading,content);list.appendChild(group);
+});
+}catch(e){$("materialSummaryInfo").textContent="Unable to load Material Summary: "+e.message;}
+}
+window.loadMaterialMonthlySummary=loadMaterialMonthlySummary;
+
+/* ATTENDANCE MODULE */
+let masterEmployees=[];
+let selectedMissingEmployee=null;
+const attendanceShifts=["Morning","Evening","Night"];
+
+function normalizeEmployeeName(name){
+return String(name||"").trim().toLowerCase().replace(/\s+/g," ");
+}
+function attendanceDocId(date,name){
+return date+"_"+encodeURIComponent(normalizeEmployeeName(name));
+}
+
+async function openAttendancePage(){
+const currentDate=getToday();
+showPage("attendancePage");
+$("attendanceDateInfo").textContent="Date: "+currentDate;
+$("masterStatus").textContent="";
+await loadAttendance();
+}
+window.openAttendancePage=openAttendancePage;
+
+function renderEmployeeMaster(){
+const list=$("employeeMasterList");
+list.replaceChildren();
+if(!masterEmployees.length){
+list.textContent="No employees added. Add Railway staff above.";
+return;
+}
+masterEmployees.forEach((employee,index)=>{
+const row=document.createElement("div");
+row.className="staff";
+const info=document.createElement("span");
+info.textContent=(index+1)+". "+employee.name+" — "+employee.designation;
+const actions=document.createElement("div");
+actions.className="master-actions";
+const edit=document.createElement("button");
+edit.type="button";
+edit.className="edit";
+edit.textContent="EDIT";
+edit.addEventListener("click",()=>editMasterEmployee(employee));
+const del=document.createElement("button");
+del.type="button";
+del.className="del";
+del.textContent="DELETE";
+del.addEventListener("click",()=>deleteMasterEmployee(employee));
+actions.append(edit,del);
+row.append(info,actions);
+list.appendChild(row);
+});
+}
+
+async function addMasterEmployee(){
+const name=$("masterEmployeeName").value.trim();
+const designation=$("masterDesignation").value;
+if(!name){alert("Please enter Employee Name.");return;}
+if(!designation){alert("Please select Designation.");return;}
+if(masterEmployees.some(e=>normalizeEmployeeName(e.name)===normalizeEmployeeName(name))){
+alert("This employee is already in Employee Master.");
+return;
+}
+const btn=$("addMasterBtn");
+btn.disabled=true;btn.textContent="SAVING...";
+try{
+const ref=doc(collection(db,"employeeMaster"));
+await setDoc(ref,{name,designation,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+$("masterEmployeeName").value="";
+$("masterDesignation").value="";
+$("masterStatus").textContent="Employee added successfully.";
+await loadAttendance();
+}catch(e){
+$("masterStatus").textContent="Unable to add employee: "+e.message;
+alert("Unable to add employee: "+e.message);
+}finally{
+btn.disabled=false;btn.textContent="ADD EMPLOYEE";
+}
+}
+window.addMasterEmployee=addMasterEmployee;
+
+async function editMasterEmployee(employee){
+const name=prompt("Employee Name:",employee.name||"");
+if(name===null)return;
+const cleanName=name.trim();
+if(!cleanName){alert("Employee Name cannot be blank.");return;}
+const designation=prompt("Designation (MCM / ESM / Asst):",employee.designation||"");
+if(designation===null)return;
+const cleanDesignation=designation.trim();
+if(!["MCM","ESM","Asst"].includes(cleanDesignation)){
+alert("Please enter MCM, ESM or Asst.");
+return;
+}
+if(masterEmployees.some(e=>e.id!==employee.id&&normalizeEmployeeName(e.name)===normalizeEmployeeName(cleanName))){
+alert("Another employee with this name already exists.");
+return;
+}
+try{
+await setDoc(doc(db,"employeeMaster",employee.id),{
+name:cleanName,designation:cleanDesignation,updatedAt:serverTimestamp()
+},{merge:true});
+$("masterStatus").textContent="Employee updated successfully.";
+await loadAttendance();
+}catch(e){alert("Unable to update employee: "+e.message);}
+}
+window.editMasterEmployee=editMasterEmployee;
+
+async function deleteMasterEmployee(employee){
+if(!confirm("Delete "+employee.name+" from Employee Master?"))return;
+try{
+await deleteDoc(doc(db,"employeeMaster",employee.id));
+$("masterStatus").textContent="Employee deleted from Master.";
+await loadAttendance();
+}catch(e){alert("Unable to delete employee: "+e.message);}
+}
+window.deleteMasterEmployee=deleteMasterEmployee;
+
+async function loadAttendance(){
+const currentDate=getToday();
+$("attendanceDateInfo").textContent="Date: "+currentDate;
+$("todayAttendanceList").textContent="Loading attendance...";
+$("missingStaffList").textContent="Loading Missing Staff...";
+$("shiftCompletionInfo").textContent="Checking saved shifts...";
+try{
+const [masterSnap,shiftSnap,dailySnap]=await Promise.all([
+getDocs(collection(db,"employeeMaster")),
+getDocs(collection(db,"shiftDetails")),
+getDocs(collection(db,"dailyAttendance"))
+]);
+
+masterEmployees=[];
+masterSnap.forEach(item=>masterEmployees.push({id:item.id,...item.data()}));
+masterEmployees.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+
+const presentNames=new Set();
+const savedShifts=new Set();
+
+shiftSnap.forEach(item=>{
+const record=item.data();
+if(record.workDate!==currentDate)return;
+if(attendanceShifts.includes(record.shift))savedShifts.add(record.shift);
+if(Array.isArray(record.staff)){
+record.staff.forEach(person=>{
+const key=normalizeEmployeeName(person?.name);
+if(key)presentNames.add(key);
+});
+}
+});
+
+const dailyStatuses=new Map();
+dailySnap.forEach(item=>{
+const record=item.data();
+if(record.date===currentDate&&["Rest","Leave","CR"].includes(record.status)){
+dailyStatuses.set(normalizeEmployeeName(record.employeeName),record.status);
+}
+});
+
+const allShiftsSaved=attendanceShifts.every(s=>savedShifts.has(s));
+$("shiftCompletionInfo").textContent=
+"Shifts saved: "+attendanceShifts.filter(s=>savedShifts.has(s)).join(", ")+" ("+savedShifts.size+"/3)\n"+
+(allShiftsSaved?"All three shifts saved. Missing Staff list is finalized.":"Missing Staff will be confirmed after Morning, Evening and Night shifts are all saved.");
+
+const todayList=$("todayAttendanceList");
+const missingList=$("missingStaffList");
+todayList.replaceChildren();
+missingList.replaceChildren();
+
+if(!masterEmployees.length){
+todayList.textContent="Please add Railway staff in Employee Master first.";
+missingList.textContent="No Employee Master records.";
+renderEmployeeMaster();
+return;
+}
+
+const missing=[];
+const attendanceRows=[];
+
+masterEmployees.forEach(employee=>{
+const key=normalizeEmployeeName(employee.name);
+let status="";
+if(presentNames.has(key))status="Present";
+else if(dailyStatuses.has(key))status=dailyStatuses.get(key);
+else if(allShiftsSaved)missing.push(employee);
+else status="Awaiting Shifts";
+
+if(status)attendanceRows.push({employee,status});
+});
+
+attendanceRows.forEach(({employee,status})=>{
+const row=document.createElement("div");
+row.className="attendance-person";
+const name=document.createElement("span");
+name.textContent=employee.name+" — "+employee.designation;
+const badge=document.createElement("span");
+badge.className="attendance-status";
+badge.textContent=status;
+row.append(name,badge);
+todayList.appendChild(row);
+});
+
+if(!attendanceRows.length)todayList.textContent="No attendance entries available.";
+
+if(!allShiftsSaved){
+const note=document.createElement("div");
+note.className="info";
+note.textContent="Some shifts are pending. Staff not yet present will show as Awaiting Shifts.";
+missingList.appendChild(note);
+}else if(!missing.length){
+missingList.textContent="No Missing Staff.";
+}else{
+missing.forEach(employee=>{
+const btn=document.createElement("button");
+btn.type="button";
+btn.className="missing-btn";
+btn.textContent=employee.name+" — "+employee.designation+"  (Mark Status)";
+btn.addEventListener("click",()=>openAttendanceModal(employee));
+missingList.appendChild(btn);
+});
+}
+
+renderEmployeeMaster();
+}catch(e){
+$("todayAttendanceList").textContent="Unable to load attendance: "+e.message;
+$("missingStaffList").textContent="Unable to load Missing Staff.";
+$("shiftCompletionInfo").textContent="Error: "+e.message;
+}
+}
+window.loadAttendance=loadAttendance;
+
+function openAttendanceModal(employee){
+selectedMissingEmployee=employee;
+$("modalEmployeeName").textContent=employee.name+" — "+employee.designation;
+$("modalAttendanceStatus").value="";
+$("attendanceModal").classList.remove("hidden");
+}
+window.openAttendanceModal=openAttendanceModal;
+
+function closeAttendanceModal(){
+$("attendanceModal").classList.add("hidden");
+selectedMissingEmployee=null;
+}
+window.closeAttendanceModal=closeAttendanceModal;
+
+async function saveAttendanceStatus(){
+if(!selectedMissingEmployee)return;
+const status=$("modalAttendanceStatus").value;
+if(!["Rest","Leave","CR"].includes(status)){
+alert("Please select Rest, Leave or CR.");
+return;
+}
+const employee=selectedMissingEmployee;
+const currentDate=getToday();
+const btn=$("saveAttendanceStatusBtn");
+btn.disabled=true;btn.textContent="SAVING...";
+try{
+const id=attendanceDocId(currentDate,employee.name);
+await setDoc(doc(db,"dailyAttendance",id),{
+date:currentDate,
+employeeName:employee.name,
+designation:employee.designation,
+status,
+updatedAt:serverTimestamp()
+},{merge:true});
+closeAttendanceModal();
+await loadAttendance();
+alert(employee.name+" marked as "+status+".");
+}catch(e){
+alert("Unable to save attendance: "+e.message);
+}finally{
+btn.disabled=false;btn.textContent="SAVE STATUS";
+}
+}
+window.saveAttendanceStatus=saveAttendanceStatus;
+
+/* MONTHLY ATTENDANCE SUMMARY */
+const attendanceYear=$("attendanceSummaryYear");
+const attendanceCurrentYear=new Date().getFullYear();
+for(let y=attendanceCurrentYear;y>=attendanceCurrentYear-5;y--){
+const option=document.createElement("option");
+option.value=y;option.textContent=y;
+attendanceYear.appendChild(option);
+}
+let attendanceSelectedMonth=String(new Date().getMonth()+1).padStart(2,"0");
+
+months.forEach((month,index)=>{
+const btn=document.createElement("button");btn.type="button";
+btn.textContent=month;
+btn.addEventListener("click",()=>{
+attendanceSelectedMonth=String(index+1).padStart(2,"0");
+document.querySelectorAll("#attendanceMonthButtons button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+loadAttendanceSummary();
+});
+$("attendanceMonthButtons").appendChild(btn);
+});
+function openAttendanceSummary(){
+showPage("attendanceSummaryPage");
+attendanceYear.value=String(new Date().getFullYear());
+document.querySelectorAll("#attendanceMonthButtons button").forEach((b,i)=>{
+b.classList.toggle("active",String(i+1).padStart(2,"0")===attendanceSelectedMonth);
+});
+loadAttendanceSummary();
+}
+window.openAttendanceSummary=openAttendanceSummary;
+attendanceYear.addEventListener("change",loadAttendanceSummary);
+
+async function loadAttendanceSummary(){
+const year=attendanceYear.value;
+const month=attendanceSelectedMonth;
+const prefix=year+"-"+month;
+$("attendanceSummaryInfo").textContent="Loading attendance...";
+$("attendanceSummaryTable").replaceChildren();
+try{
+const [masterSnap,shiftSnap,dailySnap]=await Promise.all([
+getDocs(collection(db,"employeeMaster")),
+getDocs(collection(db,"shiftDetails")),
+getDocs(collection(db,"dailyAttendance"))
+]);
+const employees=[];
+masterSnap.forEach(item=>employees.push({id:item.id,...item.data()}));
+employees.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+
+const shiftByDate={};
+shiftSnap.forEach(item=>{
+const r=item.data();
+if(!r.workDate||!r.workDate.startsWith(prefix))return;
+if(!shiftByDate[r.workDate])shiftByDate[r.workDate]={saved:new Set(),present:new Set()};
+if(attendanceShifts.includes(r.shift))shiftByDate[r.workDate].saved.add(r.shift);
+(r.staff||[]).forEach(person=>{
+const key=normalizeEmployeeName(person?.name);
+if(key)shiftByDate[r.workDate].present.add(key);
+});
+});
+
+const manualByDate={};
+dailySnap.forEach(item=>{
+const r=item.data();
+if(!r.date||!r.date.startsWith(prefix))return;
+if(!manualByDate[r.date])manualByDate[r.date]={};
+manualByDate[r.date][normalizeEmployeeName(r.employeeName)]=r.status;
+});
+
+const daysInMonth=new Date(Number(year),Number(month),0).getDate();
+const table=document.createElement("table");
+table.className="attendance-table";
+const thead=document.createElement("thead");
+const header=document.createElement("tr");
+["Employee","Designation"].forEach(t=>{
+const th=document.createElement("th");th.textContent=t;header.appendChild(th);
+});
+for(let day=1;day<=daysInMonth;day++){
+const th=document.createElement("th");th.textContent=day;header.appendChild(th);
+}
+thead.appendChild(header);table.appendChild(thead);
+
+const tbody=document.createElement("tbody");
+employees.forEach(employee=>{
+const tr=document.createElement("tr");
+const nameCell=document.createElement("td");nameCell.textContent=employee.name||"";
+const desCell=document.createElement("td");desCell.textContent=employee.designation||"";
+tr.append(nameCell,desCell);
+for(let day=1;day<=daysInMonth;day++){
+const date=prefix+"-"+String(day).padStart(2,"0");
+const td=document.createElement("td");
+const shiftInfo=shiftByDate[date];
+const key=normalizeEmployeeName(employee.name);
+let code="";
+if(shiftInfo?.present.has(key))code="P";
+else if(manualByDate[date]?.[key]==="Rest")code="R";
+else if(manualByDate[date]?.[key]==="Leave")code="L";
+else if(manualByDate[date]?.[key]==="CR")code="CR";
+else if(shiftInfo&&attendanceShifts.every(s=>shiftInfo.saved.has(s)))code="NM";
+td.textContent=code;
+tr.appendChild(td);
+}
+tbody.appendChild(tr);
+});
+table.appendChild(tbody);
+$("attendanceSummaryTable").appendChild(table);
+$("attendanceSummaryInfo").textContent=months[Number(month)-1]+" "+year+" | Employees: "+employees.length;
+if(!employees.length)$("attendanceSummaryInfo").textContent+=" | Add employees in Employee Master first.";
+}catch(e){
+$("attendanceSummaryInfo").textContent="Unable to load Attendance Summary: "+e.message;
+}
+}
+
+/* DEFAULT VALUES */
+const initialDate=getToday();
+$("shiftDate").value=initialDate;
+$("eqDate").value=initialDate;
+$("demandDate").value=initialDate;
+updateWorkDisplay();
+contractorChanged();
+addMaterialItem();
+</script>
+</body>
+</html>
