@@ -58,6 +58,23 @@ label{font-weight:bold;display:block;margin-top:10px}
 .material-item h4{margin:0 0 8px}
 .remove-material{background:#b00020;color:white;width:100%;margin-top:5px}
 .cancel-edit{width:100%;background:#777;color:white;margin-top:8px}
+
+/* ATTENDANCE */
+.attendance-person{background:#eef2f7;padding:12px;margin:8px 0;border-radius:7px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.attendance-status{font-weight:bold;padding:6px 10px;border-radius:5px;background:#dce7f5}
+.missing-btn{width:100%;text-align:left;background:#fff0e5;color:#17365d;border:1px solid #e87524;margin:6px 0}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:999}
+.modal-box{background:white;width:100%;max-width:420px;border-radius:12px;padding:20px;box-shadow:0 5px 25px #333}
+.modal-box h3{margin-top:0}
+.modal-actions{display:flex;gap:10px;margin-top:15px}
+.modal-actions button{flex:1}
+.attendance-table-wrap{overflow-x:auto}
+.attendance-table{border-collapse:collapse;width:100%;font-size:13px;min-width:500px}
+.attendance-table th,.attendance-table td{border:1px solid #ccd5e0;padding:7px;text-align:center}
+.attendance-table th{background:#17365d;color:white}
+.attendance-table td:first-child,.attendance-table td:nth-child(2){text-align:left;white-space:nowrap}
+.master-actions{display:flex;gap:8px;flex-wrap:wrap}
+.master-actions button{flex:1}
 @media(max-width:350px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -85,7 +102,7 @@ label{font-weight:bold;display:block;margin-top:10px}
 <button class="card" onclick="openSupervisorPage()"><span>📋</span><b>Task Allotted by Supervisor</b></button>
 <button class="card" onclick="openMaterialPage()"><span>📦</span><b>Material Required</b></button>
 <button class="card" onclick="openEquipmentPage()"><span>🔧</span><b>Equipment Replaced</b></button>
-<button class="card" onclick="showPage('attendancePage')"><span>👥</span><b>Attendance</b></button>
+<button class="card" onclick="openAttendancePage()"><span>👥</span><b>Attendance</b></button>
 <button class="card" onclick="showPage('monthlyPage')"><span>📊</span><b>Monthly Summary</b></button>
 </div>
 </div>
@@ -205,9 +222,56 @@ label{font-weight:bold;display:block;margin-top:10px}
 </div>
 </div>
 
+<!-- ATTENDANCE MODULE -->
 <div id="attendancePage" class="page hidden">
 <button class="back" onclick="showPage('homePage')">← Back</button>
-<div class="panel"><h3>Attendance</h3><p>Coming soon.</p></div>
+
+<div class="panel">
+<h3>Today Attendance</h3>
+<div class="info" id="attendanceDateInfo"></div>
+<div class="info" id="shiftCompletionInfo">Checking shifts...</div>
+<button class="secondary" onclick="loadAttendance()">REFRESH ATTENDANCE</button>
+<div id="todayAttendanceList">Loading attendance...</div>
+</div>
+
+<div class="panel">
+<h3>Missing Staff</h3>
+<p>Select employee name to mark Rest, Leave or CR.</p>
+<div id="missingStaffList">Loading...</div>
+</div>
+
+<div class="panel">
+<h3>Employee Master</h3>
+<label>Employee Name</label>
+<input id="masterEmployeeName" placeholder="Enter Employee Name">
+<label>Designation</label>
+<select id="masterDesignation">
+<option value="">Select Designation</option>
+<option>MCM</option>
+<option>ESM</option>
+<option>Asst</option>
+</select>
+<button class="primary" id="addMasterBtn" onclick="addMasterEmployee()">ADD EMPLOYEE</button>
+<p id="masterStatus" class="status"></p>
+<div id="employeeMasterList">Loading Employee Master...</div>
+</div>
+</div>
+
+<!-- ATTENDANCE STATUS POPUP -->
+<div id="attendanceModal" class="modal-overlay hidden">
+<div class="modal-box">
+<h3>Mark Attendance</h3>
+<div id="modalEmployeeName" class="info"></div>
+<label>Select Status</label>
+<select id="modalAttendanceStatus">
+<option value="">Select Status</option>
+<option value="Rest">Rest</option>
+<option value="Leave">Leave</option>
+<option value="CR">CR</option>
+</select>
+<button class="primary" id="saveAttendanceStatusBtn" onclick="saveAttendanceStatus()">SAVE STATUS</button>
+<button class="cancel-edit" onclick="closeAttendanceModal()">CANCEL</button>
+</div>
 </div>
 
 <div id="equipmentPage" class="page hidden">
@@ -239,6 +303,7 @@ label{font-weight:bold;display:block;margin-top:10px}
 <button class="menu" onclick="openWorkSummary()">Work Summary</button>
 <button class="menu" onclick="openEquipmentSummary()">Equipment Replaced Summary</button>
 <button class="menu" onclick="openMaterialSummary()">Material Demand Summary</button>
+<button class="menu" onclick="openAttendanceSummary()">Attendance Summary</button>
 </div>
 </div>
 
@@ -274,12 +339,25 @@ label{font-weight:bold;display:block;margin-top:10px}
 <div id="materialSummaryList"></div>
 </div>
 </div>
+
+<div id="attendanceSummaryPage" class="page hidden">
+<button class="back" onclick="showPage('monthlyPage')">← Back</button>
+<div class="panel">
+<h3>Monthly Attendance Summary</h3>
+<label>Select Year</label><select id="attendanceSummaryYear"></select>
+<label>Select Month</label>
+<div class="months" id="attendanceMonthButtons"></div>
+<div class="info" id="attendanceSummaryInfo">Please select a month.</div>
+<div class="attendance-table-wrap" id="attendanceSummaryTable"></div>
+<p class="status">P = Present | R = Rest | L = Leave | CR = Casual Rest | NM = Not Marked</p>
+</div>
+</div>
 </div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import {getFirestore,doc,setDoc,getDoc,collection,getDocs,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import {getFirestore,doc,setDoc,getDoc,collection,getDocs,serverTimestamp,deleteDoc} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig={
 apiKey:"AIzaSyCWMtEQfk8PKQ3shB914z2b3_kUJ9hC6DQ",
@@ -812,9 +890,7 @@ $("newSerial").value=r.newSerial||"";
 $("pointName").value=r.pointName||"";
 $("pointItem").value=r.pointItem||"";
 renderPointItemFields();
-if(r.pointItem==="Rodding"){
-$("roddingType").value=r.roddingType||r.rodding||"";
-}
+if(r.pointItem==="Rodding")$("roddingType").value=r.roddingType||r.rodding||"";
 if(r.pointItem==="Motor"){
 $("pointOldMFD").value=r.oldMotor?.mfd||"";
 $("pointOldSRNo").value=r.oldMotor?.srNo||"";
@@ -1061,6 +1137,396 @@ group.append(heading,content);list.appendChild(group);
 }catch(e){$("materialSummaryInfo").textContent="Unable to load Material Summary: "+e.message;}
 }
 window.loadMaterialMonthlySummary=loadMaterialMonthlySummary;
+
+/* ATTENDANCE MODULE */
+let masterEmployees=[];
+let selectedMissingEmployee=null;
+const attendanceShifts=["Morning","Evening","Night"];
+
+function normalizeEmployeeName(name){
+return String(name||"").trim().toLowerCase().replace(/\s+/g," ");
+}
+function attendanceDocId(date,name){
+return date+"_"+encodeURIComponent(normalizeEmployeeName(name));
+}
+
+async function openAttendancePage(){
+showPage("attendancePage");
+$("attendanceDateInfo").textContent="Date: "+today;
+$("masterStatus").textContent="";
+await loadAttendance();
+}
+window.openAttendancePage=openAttendancePage;
+
+async function loadEmployeeMaster(){
+const list=$("employeeMasterList");
+list.textContent="Loading Employee Master...";
+try{
+const snap=await getDocs(collection(db,"employeeMaster"));
+masterEmployees=[];
+snap.forEach(item=>masterEmployees.push({id:item.id,...item.data()}));
+masterEmployees.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+renderEmployeeMaster();
+}catch(e){
+list.textContent="Unable to load Employee Master: "+e.message;
+}
+}
+
+function renderEmployeeMaster(){
+const list=$("employeeMasterList");
+list.replaceChildren();
+if(!masterEmployees.length){
+list.textContent="No employees added. Add Railway staff above.";
+return;
+}
+masterEmployees.forEach((employee,index)=>{
+const row=document.createElement("div");
+row.className="staff";
+const info=document.createElement("span");
+info.textContent=(index+1)+". "+employee.name+" — "+employee.designation;
+const actions=document.createElement("div");
+actions.className="master-actions";
+const edit=document.createElement("button");
+edit.className="edit";
+edit.textContent="EDIT";
+edit.addEventListener("click",()=>editMasterEmployee(employee));
+const del=document.createElement("button");
+del.className="del";
+del.textContent="DELETE";
+del.addEventListener("click",()=>deleteMasterEmployee(employee));
+actions.append(edit,del);
+row.append(info,actions);
+list.appendChild(row);
+});
+}
+
+async function addMasterEmployee(){
+const name=$("masterEmployeeName").value.trim();
+const designation=$("masterDesignation").value;
+if(!name){alert("Please enter Employee Name.");return;}
+if(!designation){alert("Please select Designation.");return;}
+if(masterEmployees.some(e=>normalizeEmployeeName(e.name)===normalizeEmployeeName(name))){
+alert("This employee is already in Employee Master.");
+return;
+}
+const btn=$("addMasterBtn");
+btn.disabled=true;btn.textContent="SAVING...";
+try{
+const ref=doc(collection(db,"employeeMaster"));
+await setDoc(ref,{name,designation,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+$("masterEmployeeName").value="";
+$("masterDesignation").value="";
+$("masterStatus").textContent="Employee added successfully.";
+await loadAttendance();
+}catch(e){
+$("masterStatus").textContent="Unable to add employee: "+e.message;
+alert("Unable to add employee: "+e.message);
+}finally{
+btn.disabled=false;btn.textContent="ADD EMPLOYEE";
+}
+}
+window.addMasterEmployee=addMasterEmployee;
+
+async function editMasterEmployee(employee){
+const name=prompt("Employee Name:",employee.name||"");
+if(name===null)return;
+const cleanName=name.trim();
+if(!cleanName){alert("Employee Name cannot be blank.");return;}
+const designation=prompt("Designation (MCM / ESM / Asst):",employee.designation||"");
+if(designation===null)return;
+const cleanDesignation=designation.trim();
+if(!["MCM","ESM","Asst"].includes(cleanDesignation)){
+alert("Please enter MCM, ESM or Asst.");
+return;
+}
+if(masterEmployees.some(e=>e.id!==employee.id&&normalizeEmployeeName(e.name)===normalizeEmployeeName(cleanName))){
+alert("Another employee with this name already exists.");
+return;
+}
+try{
+await setDoc(doc(db,"employeeMaster",employee.id),{
+name:cleanName,designation:cleanDesignation,updatedAt:serverTimestamp()
+},{merge:true});
+$("masterStatus").textContent="Employee updated successfully.";
+await loadAttendance();
+}catch(e){alert("Unable to update employee: "+e.message);}
+}
+window.editMasterEmployee=editMasterEmployee;
+
+async function deleteMasterEmployee(employee){
+if(!confirm("Delete "+employee.name+" from Employee Master?"))return;
+try{
+await deleteDoc(doc(db,"employeeMaster",employee.id));
+$("masterStatus").textContent="Employee deleted from Master.";
+await loadAttendance();
+}catch(e){alert("Unable to delete employee: "+e.message);}
+}
+window.deleteMasterEmployee=deleteMasterEmployee;
+
+async function loadAttendance(){
+$("todayAttendanceList").textContent="Loading attendance...";
+$("missingStaffList").textContent="Loading Missing Staff...";
+$("shiftCompletionInfo").textContent="Checking saved shifts...";
+try{
+const [masterSnap,shiftSnap,dailySnap]=await Promise.all([
+getDocs(collection(db,"employeeMaster")),
+getDocs(collection(db,"shiftDetails")),
+getDocs(collection(db,"dailyAttendance"))
+]);
+
+masterEmployees=[];
+masterSnap.forEach(item=>masterEmployees.push({id:item.id,...item.data()}));
+masterEmployees.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+
+const presentNames=new Set();
+const savedShifts=new Set();
+
+shiftSnap.forEach(item=>{
+const record=item.data();
+if(record.workDate!==today)return;
+if(attendanceShifts.includes(record.shift))savedShifts.add(record.shift);
+if(Array.isArray(record.staff)){
+record.staff.forEach(person=>{
+const key=normalizeEmployeeName(person?.name);
+if(key)presentNames.add(key);
+});
+}
+});
+
+const dailyStatuses=new Map();
+dailySnap.forEach(item=>{
+const record=item.data();
+if(record.date===today&&["Rest","Leave","CR"].includes(record.status)){
+dailyStatuses.set(normalizeEmployeeName(record.employeeName),record.status);
+}
+});
+
+const allShiftsSaved=attendanceShifts.every(s=>savedShifts.has(s));
+$("shiftCompletionInfo").textContent=
+"Shifts saved: "+attendanceShifts.filter(s=>savedShifts.has(s)).join(", ")+" ("+savedShifts.size+"/3)\n"+
+(allShiftsSaved?"All three shifts saved. Missing Staff list is finalized.":"Missing Staff will be confirmed after Morning, Evening and Night shifts are all saved.");
+
+const todayList=$("todayAttendanceList");
+const missingList=$("missingStaffList");
+todayList.replaceChildren();
+missingList.replaceChildren();
+
+if(!masterEmployees.length){
+todayList.textContent="Please add Railway staff in Employee Master first.";
+missingList.textContent="No Employee Master records.";
+renderEmployeeMaster();
+return;
+}
+
+const missing=[];
+const attendanceRows=[];
+
+masterEmployees.forEach(employee=>{
+const key=normalizeEmployeeName(employee.name);
+let status="";
+if(presentNames.has(key))status="Present";
+else if(dailyStatuses.has(key))status=dailyStatuses.get(key);
+else if(allShiftsSaved)missing.push(employee);
+else status="Awaiting Shifts";
+
+if(status)attendanceRows.push({employee,status});
+});
+
+attendanceRows.forEach(({employee,status})=>{
+const row=document.createElement("div");
+row.className="attendance-person";
+const name=document.createElement("span");
+name.textContent=employee.name+" — "+employee.designation;
+const badge=document.createElement("span");
+badge.className="attendance-status";
+badge.textContent=status;
+row.append(name,badge);
+todayList.appendChild(row);
+});
+
+if(!attendanceRows.length)todayList.textContent="No attendance entries available.";
+
+if(!allShiftsSaved){
+const note=document.createElement("div");
+note.className="info";
+note.textContent="Some shifts are pending. Staff not yet present will show as Awaiting Shifts.";
+missingList.appendChild(note);
+}else if(!missing.length){
+missingList.textContent="No Missing Staff.";
+}else{
+missing.forEach(employee=>{
+const btn=document.createElement("button");
+btn.className="missing-btn";
+btn.textContent=employee.name+" — "+employee.designation+"  (Mark Status)";
+btn.addEventListener("click",()=>openAttendanceModal(employee));
+missingList.appendChild(btn);
+});
+}
+
+renderEmployeeMaster();
+}catch(e){
+$("todayAttendanceList").textContent="Unable to load attendance: "+e.message;
+$("missingStaffList").textContent="Unable to load Missing Staff.";
+$("shiftCompletionInfo").textContent="Error: "+e.message;
+}
+}
+window.loadAttendance=loadAttendance;
+
+function openAttendanceModal(employee){
+selectedMissingEmployee=employee;
+$("modalEmployeeName").textContent=employee.name+" — "+employee.designation;
+$("modalAttendanceStatus").value="";
+$("attendanceModal").classList.remove("hidden");
+}
+window.openAttendanceModal=openAttendanceModal;
+
+function closeAttendanceModal(){
+$("attendanceModal").classList.add("hidden");
+selectedMissingEmployee=null;
+}
+window.closeAttendanceModal=closeAttendanceModal;
+
+async function saveAttendanceStatus(){
+if(!selectedMissingEmployee)return;
+const status=$("modalAttendanceStatus").value;
+if(!["Rest","Leave","CR"].includes(status)){
+alert("Please select Rest, Leave or CR.");
+return;
+}
+const employee=selectedMissingEmployee;
+const btn=$("saveAttendanceStatusBtn");
+btn.disabled=true;btn.textContent="SAVING...";
+try{
+const id=attendanceDocId(today,employee.name);
+await setDoc(doc(db,"dailyAttendance",id),{
+date:today,
+employeeName:employee.name,
+designation:employee.designation,
+status,
+updatedAt:serverTimestamp()
+},{merge:true});
+closeAttendanceModal();
+await loadAttendance();
+alert(employee.name+" marked as "+status+".");
+}catch(e){
+alert("Unable to save attendance: "+e.message);
+}finally{
+btn.disabled=false;btn.textContent="SAVE STATUS";
+}
+}
+window.saveAttendanceStatus=saveAttendanceStatus;
+
+/* MONTHLY ATTENDANCE SUMMARY */
+const attendanceYear=$("attendanceSummaryYear");
+const attendanceCurrentYear=new Date().getFullYear();
+for(let y=attendanceCurrentYear;y>=attendanceCurrentYear-5;y--){
+const option=document.createElement("option");
+option.value=y;option.textContent=y;
+attendanceYear.appendChild(option);
+}
+let attendanceSelectedMonth=String(new Date().getMonth()+1).padStart(2,"0");
+
+months.forEach((month,index)=>{
+const btn=document.createElement("button");
+btn.textContent=month;
+btn.addEventListener("click",()=>{
+attendanceSelectedMonth=String(index+1).padStart(2,"0");
+document.querySelectorAll("#attendanceMonthButtons button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+loadAttendanceSummary();
+});
+$("attendanceMonthButtons").appendChild(btn);
+});
+function openAttendanceSummary(){
+showPage("attendanceSummaryPage");
+attendanceYear.value=String(new Date().getFullYear());
+document.querySelectorAll("#attendanceMonthButtons button").forEach((b,i)=>{
+b.classList.toggle("active",String(i+1).padStart(2,"0")===attendanceSelectedMonth);
+});
+loadAttendanceSummary();
+}
+window.openAttendanceSummary=openAttendanceSummary;
+attendanceYear.addEventListener("change",loadAttendanceSummary);
+
+async function loadAttendanceSummary(){
+const year=attendanceYear.value;
+const month=attendanceSelectedMonth;
+const prefix=year+"-"+month;
+$("attendanceSummaryInfo").textContent="Loading attendance...";
+$("attendanceSummaryTable").replaceChildren();
+try{
+const [masterSnap,shiftSnap,dailySnap]=await Promise.all([
+getDocs(collection(db,"employeeMaster")),
+getDocs(collection(db,"shiftDetails")),
+getDocs(collection(db,"dailyAttendance"))
+]);
+const employees=[];
+masterSnap.forEach(item=>employees.push({id:item.id,...item.data()}));
+employees.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+
+const shiftByDate={};
+shiftSnap.forEach(item=>{
+const r=item.data();
+if(!r.workDate||!r.workDate.startsWith(prefix))return;
+if(!shiftByDate[r.workDate])shiftByDate[r.workDate]={saved:new Set(),present:new Set()};
+if(attendanceShifts.includes(r.shift))shiftByDate[r.workDate].saved.add(r.shift);
+(r.staff||[]).forEach(person=>{
+const key=normalizeEmployeeName(person?.name);
+if(key)shiftByDate[r.workDate].present.add(key);
+});
+});
+
+const manualByDate={};
+dailySnap.forEach(item=>{
+const r=item.data();
+if(!r.date||!r.date.startsWith(prefix))return;
+if(!manualByDate[r.date])manualByDate[r.date]={};
+manualByDate[r.date][normalizeEmployeeName(r.employeeName)]=r.status;
+});
+
+const daysInMonth=new Date(Number(year),Number(month),0).getDate();
+const table=document.createElement("table");
+table.className="attendance-table";
+const thead=document.createElement("thead");
+const header=document.createElement("tr");
+["Employee","Designation"].forEach(t=>{
+const th=document.createElement("th");th.textContent=t;header.appendChild(th);
+});
+for(let day=1;day<=daysInMonth;day++){
+const th=document.createElement("th");th.textContent=day;header.appendChild(th);
+}
+thead.appendChild(header);table.appendChild(thead);
+
+const tbody=document.createElement("tbody");
+employees.forEach(employee=>{
+const tr=document.createElement("tr");
+const nameCell=document.createElement("td");nameCell.textContent=employee.name||"";
+const desCell=document.createElement("td");desCell.textContent=employee.designation||"";
+tr.append(nameCell,desCell);
+for(let day=1;day<=daysInMonth;day++){
+const date=prefix+"-"+String(day).padStart(2,"0");
+const td=document.createElement("td");
+const shiftInfo=shiftByDate[date];
+const key=normalizeEmployeeName(employee.name);
+let code="";
+if(shiftInfo?.present.has(key))code="P";
+else if(manualByDate[date]?.[key]==="Rest")code="R";
+else if(manualByDate[date]?.[key]==="Leave")code="L";
+else if(manualByDate[date]?.[key]==="CR")code="CR";
+else if(shiftInfo&&attendanceShifts.every(s=>shiftInfo.saved.has(s)))code="NM";
+td.textContent=code;
+tr.appendChild(td);
+}
+tbody.appendChild(tr);
+});
+table.appendChild(tbody);
+$("attendanceSummaryTable").appendChild(table);
+$("attendanceSummaryInfo").textContent=months[Number(month)-1]+" "+year+" | Employees: "+employees.length;
+if(!employees.length)$("attendanceSummaryInfo").textContent+=" | Add employees in Employee Master first.";
+}catch(e){
+$("attendanceSummaryInfo").textContent="Unable to load Attendance Summary: "+e.message;
+}
+}
 
 /* DEFAULT VALUES */
 $("shiftDate").value=today;
